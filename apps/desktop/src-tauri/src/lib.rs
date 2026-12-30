@@ -2,7 +2,7 @@ use std::path::PathBuf;
 
 use studio_application::{
     create_document, create_project, delete_document, get_document,
-    get_health as get_health_use_case, list_documents_by_project, list_projects,
+    get_health as get_health_use_case, list_documents_by_project, list_projects, rename_document,
     update_document_content, CreateDocumentInput, CreateProjectInput, UpdateDocumentContentInput,
 };
 use studio_domain::{Document, HealthStatus, Project};
@@ -51,6 +51,13 @@ struct ImportMarkdownRequest {
 struct ExportMarkdownRequest {
     document_id: String,
     target_path: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RenameDocumentRequest {
+    document_id: String,
+    title: String,
 }
 
 fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, AppError> {
@@ -198,6 +205,16 @@ async fn delete_document_command(
     delete_document(&repo, &document_id, &now).await
 }
 
+#[tauri::command]
+async fn rename_document_command(
+    state: State<'_, AppState>,
+    request: RenameDocumentRequest,
+) -> Result<Document, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    rename_document(&repo, &request.document_id, &request.title, &now).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
@@ -222,7 +239,8 @@ pub fn run() {
             update_document_content_command,
             import_markdown_command,
             export_markdown_command,
-            delete_document_command
+            delete_document_command,
+            rename_document_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");

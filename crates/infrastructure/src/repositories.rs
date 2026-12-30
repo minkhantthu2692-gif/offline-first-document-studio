@@ -170,6 +170,29 @@ impl DocumentRepository for SqliteDocumentRepository {
         }
         Ok(())
     }
+
+    async fn rename_document(
+        &self,
+        document_id: &str,
+        title: &str,
+        now_utc: &str,
+    ) -> AppResult<Document> {
+        let result = sqlx::query(
+            "UPDATE documents SET title = ?1, updated_at = ?2 WHERE id = ?3 AND deleted_at IS NULL",
+        )
+        .bind(title)
+        .bind(now_utc)
+        .bind(document_id)
+        .execute(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+        if result.rows_affected() == 0 {
+            return Err(AppError::not_found("document not found"));
+        }
+        self.get_document(document_id)
+            .await?
+            .ok_or_else(|| AppError::not_found("document not found after rename"))
+    }
 }
 
 fn row_to_project(row: sqlx::sqlite::SqliteRow) -> Project {
@@ -277,6 +300,16 @@ mod tests {
             .expect("doc exists");
         assert_eq!(fetched.title, "Notes");
         assert_eq!(fetched.content_markdown, "# Notes");
+
+        let renamed = studio_application::rename_document(
+            &document_repo,
+            &doc.id,
+            "Renamed Notes",
+            "2026-03-11T00:01:30Z",
+        )
+        .await
+        .expect("rename document");
+        assert_eq!(renamed.title, "Renamed Notes");
 
         let missing = get_document(&document_repo, "missing").await.expect("query missing");
         assert!(missing.is_none());

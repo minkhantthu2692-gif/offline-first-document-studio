@@ -9,6 +9,7 @@ import {
   importMarkdown,
   listDocuments,
   listProjects,
+  renameDocument,
   updateDocumentContent,
   type Document,
   type Project,
@@ -265,6 +266,23 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
+  async function handleRename() {
+    if (!selectedDocument || busy) return;
+    const nextTitle = window.prompt("Rename document", selectedDocument.title);
+    if (nextTitle == null) return;
+    const trimmed = nextTitle.trim();
+    if (!trimmed || trimmed === selectedDocument.title) return;
+    setBusy(true); setError(null); setSaveMessage(null);
+    try {
+      const updated = await renameDocument(selectedDocument.id, trimmed);
+      setSelectedDocument(updated);
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setSaveMessage("Document renamed.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to rename document");
+    } finally { setBusy(false); }
+  }
+
   return (
     <div className="app-shell">
       <header className="toolbar">
@@ -353,6 +371,7 @@ export function WorkspaceShell() {
                     <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>
                     <button type="button" onClick={() => void handleExport()} disabled={busy || !selectedDocument}>Export .md</button>
                     <button type="button" onClick={() => void handleSave("manual")} disabled={busy || !isDirty}>Save</button>
+                    <button type="button" onClick={() => void handleRename()} disabled={busy || !selectedDocument}>Rename</button>
                     <button type="button" onClick={() => void handleDelete()} disabled={busy || !selectedDocument}>Delete</button>
                   </div>
                 </div>

@@ -62,4 +62,11 @@ pub trait DocumentRepository {
         document_id: &str,
         now_utc: &str,
     ) -> impl std::future::Future<Output = AppResult<()>> + Send;
+
+    fn rename_document(
+        &self,
+        document_id: &str,
+        title: &str,
+        now_utc: &str,
+    ) -> impl std::future::Future<Output = AppResult<Document>> + Send;
 }

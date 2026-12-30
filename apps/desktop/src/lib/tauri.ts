@@ -79,3 +79,7 @@ export async function exportMarkdown(documentId: string, targetPath: string): Pr
 export async function deleteDocument(documentId: string): Promise<void> {
   return invoke<void>("delete_document_command", { documentId });
 }
+
+export async function renameDocument(documentId: string, title: string): Promise<Document> {
+  return invoke<Document>("rename_document_command", { request: { documentId, title } });
+}
