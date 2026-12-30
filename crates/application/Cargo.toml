@@ -1,0 +1,12 @@
+[package]
+name = "studio-application"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+description = "Application use cases for Offline-First Document Studio"
+
+[dependencies]
+studio-domain.workspace = true
+studio-shared.workspace = true
+tracing.workspace = true

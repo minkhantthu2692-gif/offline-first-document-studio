@@ -5,6 +5,9 @@
 /.turbo
 /.idea
 /.vscode
+/apps/desktop/dist
+/apps/desktop/node_modules
+/apps/desktop/src-tauri/gen
 .env
 .env.*
 !.env.example

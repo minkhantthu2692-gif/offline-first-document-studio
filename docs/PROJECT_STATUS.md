@@ -1,7 +1,7 @@
 # Project Status
 
 ## Phase
-Bootstrap / architecture baseline.
+M0 engineering foundation — baseline scaffold implemented locally (Windows). CI not yet proven on GitHub runners.
 
 ## Decisions already agreed
 - Desktop application; Windows, macOS, Linux.
@@ -18,6 +18,13 @@ Bootstrap / architecture baseline.
 - English first, localization-ready.
 - Public repository; MIT is the current license recommendation, subject to dependency/license audit.
 
+## Implemented (M0 baseline)
+- Rust workspace with minimal boundary crates (`shared`, `domain`, `application`, `infrastructure`) and a Tauri 2 desktop shell crate.
+- Thin Tauri health command + typed error/result boundary + safe structured logging init.
+- React+TypeScript (Vite, npm) frontend with typed Tauri invoke wrapper.
+- Minimal 3-region resizable workspace shell (source/docs, editor canvas, AI/tools) using design tokens; no fake document/AI behavior.
+- GitHub Actions CI workflow for Rust/frontend checks on Windows/macOS/Linux.
+
 ## Not yet implemented
 Most product features. This bootstrap is not a claim that document editing, OCR, provider integrations, translation, image generation, TTS, or production installers are already functional.
 
@@ -25,6 +32,7 @@ Most product features. This bootstrap is not a claim that document editing, OCR,
 Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export.
 
 ## Current blockers
-- GitHub remote is identified (`https://github.com/minkhantthu2692-gif/offline-first-document-studio.git`) but not added/configured locally; no commits/pushes have been made.
+- GitHub remote is configured (`origin` -> `https://github.com/minkhantthu2692-gif/offline-first-document-studio.git`), but this M0-T1 scaffold is not committed/pushed yet (awaiting explicit approval).
+- CI has not run on GitHub runners yet (cross-platform smoke still unproven).
 - Dependency selection and license audit required before committing third-party document/PDF/OCR engines.
 - Platform-specific packaging and signing credentials are not configured.
