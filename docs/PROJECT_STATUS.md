@@ -41,13 +41,13 @@ M1 local data/workspace foundation in progress (M1-T1 SQLite bootstrap landed lo
 - Manual QA checklist: `docs/development/MANUAL_QA.md`.
 
 ## Not yet implemented
-Most product features. Markdown vertical slice is functional at code level but GUI smoke/packaging not fully validated in this environment. No AI providers, OCR, PDF/DOCX/EPUB semantic editing, translation, TTS, image generation, or production installers.
+Most product features. Markdown vertical slice is functional at code/check level; manual desktop QA was user-reported as passing (no detailed in-repo artifact). No AI providers, OCR, PDF/DOCX/EPUB semantic editing, translation, TTS, image generation, or production installers.
 
 ## First vertical slice
-Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export. (Code path implemented; GUI smoke pending on target desktop environment.)
+Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export. (Code path implemented; user-reported manual desktop QA pass.)
 
 ## Current blockers
-- GUI Tauri runtime smoke/manual QA not run in this environment (checks pass).
+- Manual GUI QA was user-reported as passing on a local desktop run, but no detailed per-step QA artifact was recorded in-repo.
 - CI has not been fully confirmed green on GitHub runners for latest slices.
 - Dependency selection and license audit required before committing third-party document/PDF/OCR engines.
 - Platform-specific packaging and signing credentials are not configured.
