@@ -8,11 +8,13 @@ import {
   exportMarkdown,
   getHealth,
   importMarkdown,
+  listDocumentVersions,
   listDocuments,
   listProjects,
   renameDocument,
   updateDocumentContent,
   type Document,
+  type DocumentVersion,
   type Project,
 } from "../../lib/tauri";
 
@@ -45,6 +47,7 @@ export function WorkspaceShell() {
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
   const [versionCount, setVersionCount] = useState<number | null>(null);
+  const [versions, setVersions] = useState<DocumentVersion[]>([]);
   const dragRef = useRef<{ target: DragTarget; startX: number; startWidth: number } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
 
@@ -62,11 +65,32 @@ export function WorkspaceShell() {
     return nextSelected;
   }, []);
 
+  const refreshVersions = useCallback(async (docId: string | null) => {
+    if (!docId) {
+      setVersions([]);
+      setVersionCount(null);
+      return;
+    }
+    try {
+      const [count, items] = await Promise.all([
+        countDocumentVersions(docId),
+        listDocumentVersions(docId, 10),
+      ]);
+      setVersionCount(count);
+      setVersions(items);
+    } catch {
+      setVersions([]);
+      setVersionCount(null);
+    }
+  }, []);
+
   const refreshDocuments = useCallback(async (projectId: string | null, preferredDocId?: string | null) => {
     if (!projectId) {
       setDocuments([]);
       setSelectedDocument(null);
       setEditorContent("");
+      setVersions([]);
+      setVersionCount(null);
       return;
     }
     const docs = await listDocuments(projectId);
@@ -81,12 +105,8 @@ export function WorkspaceShell() {
     setSelectedDocument(next);
     setEditorContent(next?.content_markdown ?? "");
     setIsDirty(false);
-    if (next?.id) {
-      void countDocumentVersions(next.id).then(setVersionCount).catch(() => setVersionCount(null));
-    } else {
-      setVersionCount(null);
-    }
-  }, [selectedDocument]);
+    await refreshVersions(next?.id ?? null);
+  }, [refreshVersions, selectedDocument]);
 
   useEffect(() => {
     let active = true;
@@ -218,7 +238,7 @@ export function WorkspaceShell() {
       setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
       setIsDirty(false);
       setSaveMessage(mode === "auto" ? "Autosaved locally." : "Saved locally.");
-      void countDocumentVersions(updated.id).then(setVersionCount).catch(() => {});
+      void refreshVersions(updated.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save document");
       setSaveMessage(null);
@@ -411,6 +431,22 @@ export function WorkspaceShell() {
           <div className="panel__header">AI / Tools</div>
           <div className="panel__body">
             <p className="panel__placeholder">AI is optional and disabled by default. Provider configuration and job workflows will be added after core local document foundations.</p>
+            <div className="section-divider" />
+            <p className="field-label">Document versions</p>
+            {!selectedDocument ? (
+              <p className="panel__placeholder">Select a document to see version snapshots.</p>
+            ) : versions.length === 0 ? (
+              <p className="panel__placeholder">No versions yet. Saving content creates snapshots.</p>
+            ) : (
+              <ul className="item-list" aria-label="Document versions">
+                {versions.map((v) => (
+                  <li key={v.id} className="list-item">
+                    <span>v{v.version_no}</span>
+                    <span className="panel__meta"> · {v.created_at}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
           </div>
         </section>
       </main>
