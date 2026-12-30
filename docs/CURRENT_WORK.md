@@ -2,13 +2,13 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M1-T3 document content update/save round trip (local verification complete; awaiting commit/push).
-- Last completed: M1-T2b Tauri commands + minimal frontend project/document CRUD pushed (`69a319e`).
-- Next task: M2 markdown import/export vertical slice (file import into local workspace + export to new file; source metadata preservation).
+- Current task: M2 markdown import/export slice (local verification complete; push pending due to prior schannel auth errors).
+- Last completed: M1-T3 local markdown save flow pushed? local commit exists (`03f450e`) but push previously failed; this slice includes further M2 work.
+- Next task: strengthen markdown vertical slice with autosave/reopen validation and source metadata display; then move to M2 editor bridge planning.
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0) after `cargo fmt --all`.
-- Known risks: Manual save only (no autosave/version history/conflict handling). No import/export yet. Editor is plain textarea (no TipTap/ProseMirror yet).
-- Git state: `main` tracks `origin/main` at `69a319e`. Local uncommitted M1-T3 changes present.
+- Known risks: Import/export uses native dialog plugin + Rust file IO (least-privilege capability added for dialog open/save only). No overwrite on export by default; OS dialog behavior still needs manual QA. No import size/type validation beyond basic extension/10MB check. No autosave/version history.
+- Git state: `main` ahead of `origin/main` (includes local unpushed commits). Uncommitted M2 import/export changes present.
 
 ## M1-T1 scope (this task)
 

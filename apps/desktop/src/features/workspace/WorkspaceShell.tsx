@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { open, save } from "@tauri-apps/plugin-dialog";
 import {
   createDocument,
   createProject,
+  exportMarkdown,
   getHealth,
+  importMarkdown,
   listDocuments,
   listProjects,
   updateDocumentContent,
@@ -169,6 +172,41 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
+  async function handleImport() {
+    if (!selectedProjectId || busy) return;
+    setError(null); setSaveMessage(null);
+    try {
+      const selected = await open({
+        multiple: false,
+        filters: [{ name: "Markdown", extensions: ["md", "markdown"] }],
+      });
+      if (!selected || Array.isArray(selected)) return;
+      setBusy(true);
+      const doc = await importMarkdown(selectedProjectId, selected);
+      await refreshDocuments(selectedProjectId, doc.id);
+      setSaveMessage("Markdown imported as a new local document.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to import markdown");
+    } finally { setBusy(false); }
+  }
+
+  async function handleExport() {
+    if (!selectedDocument || busy) return;
+    setError(null); setSaveMessage(null);
+    try {
+      const target = await save({
+        defaultPath: `${selectedDocument.title || "document"}.md`,
+        filters: [{ name: "Markdown", extensions: ["md"] }],
+      });
+      if (!target) return;
+      setBusy(true);
+      await exportMarkdown(selectedDocument.id, target);
+      setSaveMessage("Exported to a new Markdown file.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to export markdown");
+    } finally { setBusy(false); }
+  }
+
   return (
     <div className="app-shell">
       <header className="toolbar">
@@ -250,6 +288,8 @@ export function WorkspaceShell() {
                 <div className="editor-toolbar">
                   <p className="panel__meta">Document: {selectedDocument.title}</p>
                   <div className="editor-toolbar__actions">
+                    <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>
+                    <button type="button" onClick={() => void handleExport()} disabled={busy || !selectedDocument}>Export .md</button>
                     <button type="button" onClick={() => void handleSave()} disabled={busy}>Save</button>
                   </div>
                 </div>

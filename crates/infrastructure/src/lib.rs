@@ -3,6 +3,7 @@
 //! Bootstrap/M1 slice provides safe structured logging initialization and SQLite bootstrap.
 
 pub mod db;
+pub mod files;
 pub mod ids;
 pub mod repositories;
 

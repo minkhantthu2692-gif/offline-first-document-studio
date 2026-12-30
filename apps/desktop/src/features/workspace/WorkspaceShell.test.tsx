@@ -2,6 +2,11 @@ import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { WorkspaceShell } from "./WorkspaceShell";
 
+vi.mock("@tauri-apps/plugin-dialog", () => ({
+  open: vi.fn(),
+  save: vi.fn(),
+}));
+
 vi.mock("../../lib/tauri", () => ({
   getHealth: vi.fn().mockResolvedValue({ status: "ok", app_name: "Offline-First Document Studio", version: "0.1.0" }),
   listProjects: vi.fn().mockResolvedValue([]),
@@ -9,6 +14,9 @@ vi.mock("../../lib/tauri", () => ({
   createProject: vi.fn(),
   createDocument: vi.fn(),
   getDocument: vi.fn(),
+  updateDocumentContent: vi.fn(),
+  importMarkdown: vi.fn(),
+  exportMarkdown: vi.fn(),
 }));
 
 describe("WorkspaceShell", () => {

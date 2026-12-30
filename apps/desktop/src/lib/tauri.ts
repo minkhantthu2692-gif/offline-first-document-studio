@@ -67,3 +67,11 @@ export async function updateDocumentContent(
     request: { documentId, contentMarkdown },
   });
 }
+
+export async function importMarkdown(projectId: string, sourcePath: string): Promise<Document> {
+  return invoke<Document>("import_markdown_command", { request: { projectId, sourcePath } });
+}
+
+export async function exportMarkdown(documentId: string, targetPath: string): Promise<void> {
+  return invoke<void>("export_markdown_command", { request: { documentId, targetPath } });
+}

@@ -7,6 +7,7 @@ use studio_application::{
 };
 use studio_domain::{Document, HealthStatus, Project};
 use studio_infrastructure::db::{self, DatabaseConfig, DbPool};
+use studio_infrastructure::files;
 use studio_infrastructure::ids;
 use studio_infrastructure::repositories::{SqliteDocumentRepository, SqliteProjectRepository};
 use studio_shared::AppError;
@@ -36,6 +37,20 @@ struct CreateDocumentRequest {
 struct UpdateDocumentContentRequest {
     document_id: String,
     content_markdown: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ImportMarkdownRequest {
+    project_id: String,
+    source_path: String,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ExportMarkdownRequest {
+    document_id: String,
+    target_path: String,
 }
 
 fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, AppError> {
@@ -138,11 +153,47 @@ async fn update_document_content_command(
     .await
 }
 
+#[tauri::command]
+async fn import_markdown_command(
+    state: State<'_, AppState>,
+    request: ImportMarkdownRequest,
+) -> Result<Document, AppError> {
+    let (title, content) = files::read_markdown_file(&request.source_path)?;
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    create_document(
+        &repo,
+        CreateDocumentInput {
+            id: ids::new_id(),
+            project_id: request.project_id,
+            title,
+            source_path: Some(request.source_path),
+            source_mime: Some("text/markdown".to_string()),
+            content_markdown: content,
+            now_utc: now,
+        },
+    )
+    .await
+}
+
+#[tauri::command]
+async fn export_markdown_command(
+    state: State<'_, AppState>,
+    request: ExportMarkdownRequest,
+) -> Result<(), AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let doc = get_document(&repo, &request.document_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("document not found"))?;
+    files::export_markdown_file(&request.target_path, &doc.content_markdown, false)
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
 
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .setup(|app| {
             let path = db_path(app.handle())?;
             let config = DatabaseConfig::new(path.to_string_lossy().to_string());
@@ -158,7 +209,9 @@ pub fn run() {
             list_documents_command,
             create_document_command,
             get_document_command,
-            update_document_content_command
+            update_document_content_command,
+            import_markdown_command,
+            export_markdown_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");
