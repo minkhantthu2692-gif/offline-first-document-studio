@@ -39,7 +39,9 @@ export function WorkspaceShell() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
+  const [isDirty, setIsDirty] = useState(false);
   const dragRef = useRef<{ target: DragTarget; startX: number; startWidth: number } | null>(null);
+  const saveTimerRef = useRef<number | null>(null);
 
   const refreshProjects = useCallback(async (preferredProjectId?: string | null) => {
     const nextProjects = await listProjects();
@@ -68,6 +70,7 @@ export function WorkspaceShell() {
       null;
     setSelectedDocument(next);
     setEditorContent(next?.content_markdown ?? "");
+    setIsDirty(false);
   }, [selectedDocument]);
 
   useEffect(() => {
@@ -131,6 +134,21 @@ export function WorkspaceShell() {
     window.removeEventListener("pointerup", stopDragging);
   }, [onPointerMove, stopDragging]);
 
+  useEffect(() => {
+    if (!selectedDocument || !isDirty || busy) return;
+    if (saveTimerRef.current) window.clearTimeout(saveTimerRef.current);
+    saveTimerRef.current = window.setTimeout(() => {
+      void handleSave("auto");
+    }, 1200);
+    return () => {
+      if (saveTimerRef.current) {
+        window.clearTimeout(saveTimerRef.current);
+        saveTimerRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [editorContent, isDirty, selectedDocument?.id]);
+
   async function handleCreateProject(event: React.FormEvent) {
     event.preventDefault();
     const name = newProjectName.trim();
@@ -159,16 +177,22 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
-  async function handleSave() {
-    if (!selectedDocument || busy) return;
-    setBusy(true); setError(null); setSaveMessage(null);
+  async function handleSave(mode: "manual" | "auto" = "manual") {
+    if (!selectedDocument || busy || !isDirty) return;
+    if (saveTimerRef.current) {
+      window.clearTimeout(saveTimerRef.current);
+      saveTimerRef.current = null;
+    }
+    setBusy(true); setError(null); setSaveMessage(mode === "auto" ? "Autosaving..." : "Saving...");
     try {
       const updated = await updateDocumentContent(selectedDocument.id, editorContent);
       setSelectedDocument(updated);
       setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
-      setSaveMessage("Saved locally.");
+      setIsDirty(false);
+      setSaveMessage(mode === "auto" ? "Autosaved locally." : "Saved locally.");
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save document");
+      setSaveMessage(null);
     } finally { setBusy(false); }
   }
 
@@ -286,18 +310,22 @@ export function WorkspaceShell() {
             {selectedDocument ? (
               <>
                 <div className="editor-toolbar">
-                  <p className="panel__meta">Document: {selectedDocument.title}</p>
+                  <p className="panel__meta">Document: {selectedDocument.title}{isDirty ? " (unsaved)" : ""}</p>
                   <div className="editor-toolbar__actions">
                     <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>
                     <button type="button" onClick={() => void handleExport()} disabled={busy || !selectedDocument}>Export .md</button>
-                    <button type="button" onClick={() => void handleSave()} disabled={busy}>Save</button>
+                    <button type="button" onClick={() => void handleSave("manual")} disabled={busy || !isDirty}>Save</button>
                   </div>
                 </div>
                 <textarea
                   className="editor-textarea"
                   aria-label="Markdown editor"
                   value={editorContent}
-                  onChange={(e) => { setEditorContent(e.target.value); setSaveMessage(null); }}
+                  onChange={(e) => {
+                    setEditorContent(e.target.value);
+                    setIsDirty(true);
+                    setSaveMessage(null);
+                  }}
                   spellCheck={false}
                 />
                 <p className="panel__placeholder">
