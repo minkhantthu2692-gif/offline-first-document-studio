@@ -176,6 +176,22 @@ impl DocumentRepository for SqliteDocumentRepository {
         .await
         .map_err(map_sqlx_error)?;
 
+        // Retention: keep latest 50 snapshots per document (MVP; configurable later).
+        sqlx::query(
+            "DELETE FROM document_versions
+             WHERE document_id = ?1
+               AND version_no NOT IN (
+                 SELECT version_no FROM document_versions
+                 WHERE document_id = ?1
+                 ORDER BY version_no DESC
+                 LIMIT 50
+               )",
+        )
+        .bind(&input.document_id)
+        .execute(&mut *tx)
+        .await
+        .map_err(map_sqlx_error)?;
+
         let result = sqlx::query(
             "UPDATE documents
              SET content_markdown = ?1, updated_at = ?2
