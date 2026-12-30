@@ -1,7 +1,7 @@
 use std::path::PathBuf;
 
 use studio_application::{
-    create_document, create_project, delete_document, get_document,
+    count_document_versions, create_document, create_project, delete_document, get_document,
     get_health as get_health_use_case, list_documents_by_project, list_projects, rename_document,
     update_document_content, CreateDocumentInput, CreateProjectInput, UpdateDocumentContentInput,
 };
@@ -215,6 +215,15 @@ async fn rename_document_command(
     rename_document(&repo, &request.document_id, &request.title, &now).await
 }
 
+#[tauri::command]
+async fn count_document_versions_command(
+    state: State<'_, AppState>,
+    document_id: String,
+) -> Result<i64, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    count_document_versions(&repo, &document_id).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
@@ -240,7 +249,8 @@ pub fn run() {
             import_markdown_command,
             export_markdown_command,
             delete_document_command,
-            rename_document_command
+            rename_document_command,
+            count_document_versions_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");

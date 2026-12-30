@@ -231,6 +231,16 @@ impl DocumentRepository for SqliteDocumentRepository {
             .await?
             .ok_or_else(|| AppError::not_found("document not found after rename"))
     }
+
+    async fn count_document_versions(&self, document_id: &str) -> AppResult<i64> {
+        let count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM document_versions WHERE document_id = ?1")
+                .bind(document_id)
+                .fetch_one(&self.pool)
+                .await
+                .map_err(map_sqlx_error)?;
+        Ok(count)
+    }
 }
 
 fn row_to_project(row: sqlx::sqlite::SqliteRow) -> Project {

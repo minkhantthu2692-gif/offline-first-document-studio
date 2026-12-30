@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
 import {
+  countDocumentVersions,
   createDocument,
   createProject,
   deleteDocument,
@@ -43,6 +44,7 @@ export function WorkspaceShell() {
   const [busy, setBusy] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [isDirty, setIsDirty] = useState(false);
+  const [versionCount, setVersionCount] = useState<number | null>(null);
   const dragRef = useRef<{ target: DragTarget; startX: number; startWidth: number } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
 
@@ -79,6 +81,11 @@ export function WorkspaceShell() {
     setSelectedDocument(next);
     setEditorContent(next?.content_markdown ?? "");
     setIsDirty(false);
+    if (next?.id) {
+      void countDocumentVersions(next.id).then(setVersionCount).catch(() => setVersionCount(null));
+    } else {
+      setVersionCount(null);
+    }
   }, [selectedDocument]);
 
   useEffect(() => {
@@ -211,6 +218,7 @@ export function WorkspaceShell() {
       setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
       setIsDirty(false);
       setSaveMessage(mode === "auto" ? "Autosaved locally." : "Saved locally.");
+      void countDocumentVersions(updated.id).then(setVersionCount).catch(() => {});
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to save document");
       setSaveMessage(null);
@@ -366,6 +374,7 @@ export function WorkspaceShell() {
                     Document: {selectedDocument.title}{isDirty ? " (unsaved)" : ""}
                     {selectedDocument.source_path ? ` · Source: ${selectedDocument.source_path}` : " · Source: local draft"}
                     {` · Updated: ${selectedDocument.updated_at}`}
+                    {versionCount !== null ? ` · Versions: ${versionCount}` : ""}
                   </p>
                   <div className="editor-toolbar__actions">
                     <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>

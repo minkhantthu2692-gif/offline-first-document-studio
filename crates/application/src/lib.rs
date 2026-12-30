@@ -95,6 +95,16 @@ pub async fn rename_document<R: DocumentRepository + Sync>(
     repo.rename_document(document_id, title.trim(), now_utc).await
 }
 
+pub async fn count_document_versions<R: DocumentRepository + Sync>(
+    repo: &R,
+    document_id: &str,
+) -> AppResult<i64> {
+    if document_id.trim().is_empty() {
+        return Err(AppError::validation("document_id is required"));
+    }
+    repo.count_document_versions(document_id).await
+}
+
 fn validate_project_name(name: &str) -> AppResult<()> {
     if name.trim().is_empty() {
         return Err(AppError::validation("project name is required"));

@@ -69,4 +69,9 @@ pub trait DocumentRepository {
         title: &str,
         now_utc: &str,
     ) -> impl std::future::Future<Output = AppResult<Document>> + Send;
+
+    fn count_document_versions(
+        &self,
+        document_id: &str,
+    ) -> impl std::future::Future<Output = AppResult<i64>> + Send;
 }

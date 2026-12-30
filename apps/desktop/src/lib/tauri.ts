@@ -83,3 +83,7 @@ export async function deleteDocument(documentId: string): Promise<void> {
 export async function renameDocument(documentId: string, title: string): Promise<Document> {
   return invoke<Document>("rename_document_command", { request: { documentId, title } });
 }
+
+export async function countDocumentVersions(documentId: string): Promise<number> {
+  return invoke<number>("count_document_versions_command", { documentId });
+}
