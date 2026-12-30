@@ -1,0 +1,245 @@
+use sqlx::Row;
+use studio_application::{
+    CreateDocumentInput, CreateProjectInput, DocumentRepository, ProjectRepository,
+};
+use studio_domain::{Document, Project};
+use studio_shared::{AppError, AppResult};
+
+use crate::db::DbPool;
+
+#[derive(Clone)]
+pub struct SqliteProjectRepository {
+    pool: DbPool,
+}
+
+impl SqliteProjectRepository {
+    pub fn new(pool: DbPool) -> Self {
+        Self { pool }
+    }
+}
+
+impl ProjectRepository for SqliteProjectRepository {
+    async fn create_project(&self, input: CreateProjectInput) -> AppResult<Project> {
+        sqlx::query(
+            "INSERT INTO projects (id, name, description, created_at, updated_at, archived_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, NULL)",
+        )
+        .bind(&input.id)
+        .bind(&input.name)
+        .bind(&input.description)
+        .bind(&input.now_utc)
+        .bind(&input.now_utc)
+        .execute(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        Ok(Project {
+            id: input.id,
+            name: input.name,
+            description: input.description,
+            created_at: input.now_utc.clone(),
+            updated_at: input.now_utc,
+            archived_at: None,
+        })
+    }
+
+    async fn list_projects(&self) -> AppResult<Vec<Project>> {
+        let rows = sqlx::query(
+            "SELECT id, name, description, created_at, updated_at, archived_at
+             FROM projects
+             WHERE archived_at IS NULL
+             ORDER BY updated_at DESC, id DESC",
+        )
+        .fetch_all(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        Ok(rows.into_iter().map(row_to_project).collect())
+    }
+}
+
+#[derive(Clone)]
+pub struct SqliteDocumentRepository {
+    pool: DbPool,
+}
+
+impl SqliteDocumentRepository {
+    pub fn new(pool: DbPool) -> Self {
+        Self { pool }
+    }
+}
+
+impl DocumentRepository for SqliteDocumentRepository {
+    async fn create_document(&self, input: CreateDocumentInput) -> AppResult<Document> {
+        sqlx::query(
+            "INSERT INTO documents (
+                id, project_id, title, source_path, source_mime, content_markdown, created_at, updated_at, deleted_at
+             ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, NULL)",
+        )
+        .bind(&input.id)
+        .bind(&input.project_id)
+        .bind(&input.title)
+        .bind(&input.source_path)
+        .bind(&input.source_mime)
+        .bind(&input.content_markdown)
+        .bind(&input.now_utc)
+        .bind(&input.now_utc)
+        .execute(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        Ok(Document {
+            id: input.id,
+            project_id: input.project_id,
+            title: input.title,
+            source_path: input.source_path,
+            source_mime: input.source_mime,
+            content_markdown: input.content_markdown,
+            created_at: input.now_utc.clone(),
+            updated_at: input.now_utc,
+            deleted_at: None,
+        })
+    }
+
+    async fn list_documents_by_project(&self, project_id: &str) -> AppResult<Vec<Document>> {
+        let rows = sqlx::query(
+            "SELECT id, project_id, title, source_path, source_mime, content_markdown, created_at, updated_at, deleted_at
+             FROM documents
+             WHERE project_id = ?1 AND deleted_at IS NULL
+             ORDER BY updated_at DESC, id DESC",
+        )
+        .bind(project_id)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        Ok(rows.into_iter().map(row_to_document).collect())
+    }
+
+    async fn get_document(&self, document_id: &str) -> AppResult<Option<Document>> {
+        let row = sqlx::query(
+            "SELECT id, project_id, title, source_path, source_mime, content_markdown, created_at, updated_at, deleted_at
+             FROM documents
+             WHERE id = ?1 AND deleted_at IS NULL",
+        )
+        .bind(document_id)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        Ok(row.map(row_to_document))
+    }
+}
+
+fn row_to_project(row: sqlx::sqlite::SqliteRow) -> Project {
+    Project {
+        id: row.get("id"),
+        name: row.get("name"),
+        description: row.get("description"),
+        created_at: row.get("created_at"),
+        updated_at: row.get("updated_at"),
+        archived_at: row.get("archived_at"),
+    }
+}
+
+fn row_to_document(row: sqlx::sqlite::SqliteRow) -> Document {
+    Document {
+        id: row.get("id"),
+        project_id: row.get("project_id"),
+        title: row.get("title"),
+        source_path: row.get("source_path"),
+        source_mime: row.get("source_mime"),
+        content_markdown: row.get("content_markdown"),
+        created_at: row.get("created_at"),
+        updated_at: row.get("updated_at"),
+        deleted_at: row.get("deleted_at"),
+    }
+}
+
+fn map_sqlx_error(err: sqlx::Error) -> AppError {
+    match &err {
+        sqlx::Error::Database(db_err) => {
+            if db_err.is_foreign_key_violation() {
+                return AppError::validation("related record was not found");
+            }
+            if db_err.is_unique_violation() {
+                return AppError::validation("record already exists");
+            }
+            AppError::internal(format!("database error: {}", db_err.message()))
+        }
+        sqlx::Error::RowNotFound => AppError::not_found("record not found"),
+        _ => AppError::internal(format!("database operation failed: {err}")),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::db::{initialize, DatabaseConfig};
+    use studio_application::{
+        create_document, create_project, get_document, list_documents_by_project, list_projects,
+        CreateDocumentInput, CreateProjectInput,
+    };
+    use tempfile::tempdir;
+
+    #[tokio::test]
+    async fn project_and_document_repositories_round_trip() {
+        let dir = tempdir().expect("tempdir");
+        let db_path = dir.path().join("studio.db");
+        let pool = initialize(&DatabaseConfig::new(db_path.to_string_lossy().to_string()))
+            .await
+            .expect("db init");
+
+        let project_repo = SqliteProjectRepository::new(pool.clone());
+        let document_repo = SqliteDocumentRepository::new(pool.clone());
+
+        let project = create_project(
+            &project_repo,
+            CreateProjectInput {
+                id: "01PRJ00000000000000000000".to_string(),
+                name: "Project Alpha".to_string(),
+                description: Some("First".to_string()),
+                now_utc: "2026-03-11T00:00:00Z".to_string(),
+            },
+        )
+        .await
+        .expect("create project");
+
+        assert_eq!(project.name, "Project Alpha");
+
+        let projects = list_projects(&project_repo).await.expect("list projects");
+        assert_eq!(projects.len(), 1);
+        assert_eq!(projects[0].id, "01PRJ00000000000000000000");
+
+        let doc = create_document(
+            &document_repo,
+            CreateDocumentInput {
+                id: "01DOC00000000000000000000".to_string(),
+                project_id: project.id.clone(),
+                title: "Notes".to_string(),
+                source_path: None,
+                source_mime: Some("text/markdown".to_string()),
+                content_markdown: "# Notes".to_string(),
+                now_utc: "2026-03-11T00:01:00Z".to_string(),
+            },
+        )
+        .await
+        .expect("create document");
+
+        let docs = list_documents_by_project(&document_repo, &project.id).await.expect("list docs");
+        assert_eq!(docs.len(), 1);
+        assert_eq!(docs[0].id, doc.id);
+
+        let fetched = get_document(&document_repo, "01DOC00000000000000000000")
+            .await
+            .expect("get doc")
+            .expect("doc exists");
+        assert_eq!(fetched.title, "Notes");
+        assert_eq!(fetched.content_markdown, "# Notes");
+
+        let missing = get_document(&document_repo, "missing").await.expect("query missing");
+        assert!(missing.is_none());
+
+        pool.close().await;
+    }
+}

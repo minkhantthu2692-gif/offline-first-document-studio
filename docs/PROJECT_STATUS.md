@@ -25,10 +25,11 @@ M1 local data/workspace foundation in progress (M1-T1 SQLite bootstrap landed lo
 - Minimal 3-region resizable workspace shell (source/docs, editor canvas, AI/tools) using design tokens; no fake document/AI behavior.
 - GitHub Actions CI workflow for Rust/frontend checks on Windows/macOS/Linux.
 
-## Implemented (M1-T1 local storage foundation, local/uncommitted)
+## Implemented (M1 local storage foundation)
 - Documented DB conventions: ULID TEXT IDs, UTC RFC3339 TEXT timestamps, FK ON, WAL, busy timeout.
 - Added `migrations/sqlite/0001_initial.sql` (baseline `projects` + `documents` schema/indexes/foreign keys).
 - Added infrastructure SQLite bootstrap (`connect`/`run_migrations`/`initialize`) with integration tests for migration + FK enforcement + basic insert/query round trip.
+- Added domain `Project`/`Document` models, application repository ports/use cases, and SQLite repository implementations with CRUD round-trip integration test.
 
 ## Not yet implemented
 Most product features. This bootstrap is not a claim that document editing, OCR, provider integrations, translation, image generation, TTS, or production installers are already functional.

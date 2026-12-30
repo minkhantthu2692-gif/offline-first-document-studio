@@ -1,0 +1,47 @@
+use studio_domain::{Document, Project};
+use studio_shared::AppResult;
+
+#[derive(Debug, Clone)]
+pub struct CreateProjectInput {
+    pub id: String,
+    pub name: String,
+    pub description: Option<String>,
+    pub now_utc: String,
+}
+
+#[derive(Debug, Clone)]
+pub struct CreateDocumentInput {
+    pub id: String,
+    pub project_id: String,
+    pub title: String,
+    pub source_path: Option<String>,
+    pub source_mime: Option<String>,
+    pub content_markdown: String,
+    pub now_utc: String,
+}
+
+pub trait ProjectRepository {
+    fn create_project(
+        &self,
+        input: CreateProjectInput,
+    ) -> impl std::future::Future<Output = AppResult<Project>> + Send;
+
+    fn list_projects(&self) -> impl std::future::Future<Output = AppResult<Vec<Project>>> + Send;
+}
+
+pub trait DocumentRepository {
+    fn create_document(
+        &self,
+        input: CreateDocumentInput,
+    ) -> impl std::future::Future<Output = AppResult<Document>> + Send;
+
+    fn list_documents_by_project(
+        &self,
+        project_id: &str,
+    ) -> impl std::future::Future<Output = AppResult<Vec<Document>>> + Send;
+
+    fn get_document(
+        &self,
+        document_id: &str,
+    ) -> impl std::future::Future<Output = AppResult<Option<Document>>> + Send;
+}

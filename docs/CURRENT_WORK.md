@@ -1,15 +1,15 @@
 # Current Work
 
 - Date: 2026-03-11
-- Current milestone: M1 — local data and workspace (foundation slice).
-- Current task: M1-T1 SQLite/storage foundation — conventions, initial migration, migration runner, basic repository smoke tests (local verification complete; awaiting commit/push approval).
-- Last completed: M0 follow-up pushed (`658ccb0`).
-- Next task: M1-T2 project/document metadata CRUD use cases + repository interfaces + Tauri commands + minimal UI wiring (after this slice is approved).
+- Current milestone: M1 — local data and workspace.
+- Current task: M1-T2a repository ports + SQLite project/document repositories + use cases (local verification complete; awaiting commit/push).
+- Last completed: M1-T1 SQLite/storage foundation pushed (`1134ef3`).
+- Next task: M1-T2b Tauri commands + minimal frontend wiring for project/document CRUD.
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0)
-  - Includes: `cargo fmt --all -- --check` PASS; `cargo clippy --workspace --all-targets -- -D warnings` PASS; `cargo test --workspace` PASS (includes new infrastructure DB tests: migration/FK enforcement + project/document round trip); `npm run lint` PASS; `npm run test` PASS (1 frontend smoke test); `npm run build` PASS.
-- Known risks: Schema is minimal baseline only (no versions/assets/jobs/settings tables yet). No backup/restore/orphan cleanup implemented. `sqlx`/`libsqlite3-sys` (bundled) increases compile time; CI must confirm cross-platform. Migration runner exists but app startup is not yet wired to initialize DB.
-- Git state: `main` tracks `origin/main` at `658ccb0`. Local uncommitted M1-T1 changes present.
+  - Includes: `cargo fmt --all -- --check` PASS; `cargo clippy --workspace --all-targets -- -D warnings` PASS; `cargo test --workspace` PASS (includes repo CRUD round-trip integration test); `npm run lint` PASS; `npm run test` PASS; `npm run build` PASS.
+- Known risks: No Tauri commands/UI wiring yet. No file asset storage/import pipeline. No update/delete/versioning flows. ID/timestamp generation is still caller-provided.
+- Git state: `main` tracks `origin/main` at `1134ef3`. Local uncommitted M1-T2a changes present.
 
 ## M1-T1 scope (this task)
 
