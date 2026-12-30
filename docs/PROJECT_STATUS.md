@@ -31,16 +31,23 @@ M1 local data/workspace foundation in progress (M1-T1 SQLite bootstrap landed lo
 - Added infrastructure SQLite bootstrap (`connect`/`run_migrations`/`initialize`) with integration tests for migration + FK enforcement + basic insert/query round trip.
 - Added domain `Project`/`Document` models, application repository ports/use cases, and SQLite repository implementations with CRUD round-trip integration test.
 - Wired Tauri app startup DB initialization (app data dir) and thin commands for project/document list/create/get.
-- Minimal frontend workspace wiring to create/list/select local projects and documents (read-only document preview; no edit/save/import pipeline yet).
+- Frontend workspace wiring to create/list/select local projects and documents.
+
+## Implemented (M1/M2 markdown vertical-slice foundation)
+- Markdown document content save/load (local SQLite) with autosave + dirty state.
+- Markdown import/export via Tauri dialog/file adapters (export defaults to new file; no overwrite by default).
+- Document rename/delete, source metadata display, last-workspace selection restore (local UI state).
+- Document version snapshots on content change (`0002_document_versions.sql`), unchanged-save skip, version list/count, restore (non-destructive), and basic retention cap (latest 50 per document).
+- Manual QA checklist: `docs/development/MANUAL_QA.md`.
 
 ## Not yet implemented
-Most product features. This bootstrap is not a claim that document editing, OCR, provider integrations, translation, image generation, TTS, or production installers are already functional.
+Most product features. Markdown vertical slice is functional at code level but GUI smoke/packaging not fully validated in this environment. No AI providers, OCR, PDF/DOCX/EPUB semantic editing, translation, TTS, image generation, or production installers.
 
 ## First vertical slice
-Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export.
+Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export. (Code path implemented; GUI smoke pending on target desktop environment.)
 
 ## Current blockers
-- GitHub remote is configured (`origin` -> `https://github.com/minkhantthu2692-gif/offline-first-document-studio.git`), but this M0-T1 scaffold is not committed/pushed yet (awaiting explicit approval).
-- CI has not run on GitHub runners yet (cross-platform smoke still unproven).
+- GUI Tauri runtime smoke/manual QA not run in this environment (checks pass).
+- CI has not been fully confirmed green on GitHub runners for latest slices.
 - Dependency selection and license audit required before committing third-party document/PDF/OCR engines.
 - Platform-specific packaging and signing credentials are not configured.

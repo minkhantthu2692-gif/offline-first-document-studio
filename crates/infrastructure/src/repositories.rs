@@ -446,6 +446,64 @@ mod tests {
                 .expect("count versions");
         assert_eq!(version_count, 1);
 
+        // unchanged content should not create a duplicate snapshot
+        let unchanged = studio_application::update_document_content(
+            &document_repo,
+            studio_application::UpdateDocumentContentInput {
+                document_id: doc.id.clone(),
+                content_markdown: "# Updated".to_string(),
+                now_utc: "2026-03-11T00:02:30Z".to_string(),
+            },
+        )
+        .await
+        .expect("unchanged update");
+        assert_eq!(unchanged.content_markdown, "# Updated");
+        let version_count_after_noop: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM document_versions WHERE document_id = ?1")
+                .bind(&doc.id)
+                .fetch_one(&pool)
+                .await
+                .expect("count versions after noop");
+        assert_eq!(version_count_after_noop, 1);
+
+        let updated_v2 = studio_application::update_document_content(
+            &document_repo,
+            studio_application::UpdateDocumentContentInput {
+                document_id: doc.id.clone(),
+                content_markdown: "# Updated v2".to_string(),
+                now_utc: "2026-03-11T00:02:45Z".to_string(),
+            },
+        )
+        .await
+        .expect("update content v2");
+        assert_eq!(updated_v2.content_markdown, "# Updated v2");
+
+        let versions = studio_application::list_document_versions(&document_repo, &doc.id, 10)
+            .await
+            .expect("list versions");
+        assert_eq!(versions.len(), 2);
+        assert_eq!(versions[0].version_no, 2); // newest first
+
+        // restore to v1 content ("# Updated") - should apply content and create snapshot
+        let v1 = versions.iter().find(|v| v.version_no == 1).expect("v1");
+        let restored = studio_application::restore_document_version(
+            &document_repo,
+            &doc.id,
+            &v1.id,
+            "2026-03-11T00:03:00Z",
+        )
+        .await
+        .expect("restore version");
+        assert_eq!(restored.content_markdown, "# Updated");
+
+        let version_count_after_restore: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM document_versions WHERE document_id = ?1")
+                .bind(&doc.id)
+                .fetch_one(&pool)
+                .await
+                .expect("count versions after restore");
+        assert_eq!(version_count_after_restore, 3); // v1, v2, and snapshot created by restore
+
         let missing = get_document(&document_repo, "missing").await.expect("query missing");
         assert!(missing.is_none());
 
