@@ -1,9 +1,9 @@
 use std::path::PathBuf;
 
 use studio_application::{
-    create_document, create_project, get_document, get_health as get_health_use_case,
-    list_documents_by_project, list_projects, update_document_content, CreateDocumentInput,
-    CreateProjectInput, UpdateDocumentContentInput,
+    create_document, create_project, delete_document, get_document,
+    get_health as get_health_use_case, list_documents_by_project, list_projects,
+    update_document_content, CreateDocumentInput, CreateProjectInput, UpdateDocumentContentInput,
 };
 use studio_domain::{Document, HealthStatus, Project};
 use studio_infrastructure::db::{self, DatabaseConfig, DbPool};
@@ -188,6 +188,16 @@ async fn export_markdown_command(
     files::export_markdown_file(&request.target_path, &doc.content_markdown, false)
 }
 
+#[tauri::command]
+async fn delete_document_command(
+    state: State<'_, AppState>,
+    document_id: String,
+) -> Result<(), AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    delete_document(&repo, &document_id, &now).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
@@ -211,7 +221,8 @@ pub fn run() {
             get_document_command,
             update_document_content_command,
             import_markdown_command,
-            export_markdown_command
+            export_markdown_command,
+            delete_document_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");

@@ -71,6 +71,17 @@ pub async fn update_document_content<R: DocumentRepository + Sync>(
     repo.update_document_content(input).await
 }
 
+pub async fn delete_document<R: DocumentRepository + Sync>(
+    repo: &R,
+    document_id: &str,
+    now_utc: &str,
+) -> AppResult<()> {
+    if document_id.trim().is_empty() {
+        return Err(AppError::validation("document_id is required"));
+    }
+    repo.soft_delete_document(document_id, now_utc).await
+}
+
 fn validate_project_name(name: &str) -> AppResult<()> {
     if name.trim().is_empty() {
         return Err(AppError::validation("project name is required"));

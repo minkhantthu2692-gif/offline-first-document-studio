@@ -75,3 +75,7 @@ export async function importMarkdown(projectId: string, sourcePath: string): Pro
 export async function exportMarkdown(documentId: string, targetPath: string): Promise<void> {
   return invoke<void>("export_markdown_command", { request: { documentId, targetPath } });
 }
+
+export async function deleteDocument(documentId: string): Promise<void> {
+  return invoke<void>("delete_document_command", { documentId });
+}

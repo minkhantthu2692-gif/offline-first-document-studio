@@ -3,6 +3,7 @@ import { open, save } from "@tauri-apps/plugin-dialog";
 import {
   createDocument,
   createProject,
+  deleteDocument,
   exportMarkdown,
   getHealth,
   importMarkdown,
@@ -231,6 +232,20 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
+  async function handleDelete() {
+    if (!selectedDocument || busy) return;
+    const ok = window.confirm(`Delete "${selectedDocument.title}" from this workspace? The original source file is not deleted.`);
+    if (!ok) return;
+    setBusy(true); setError(null); setSaveMessage(null);
+    try {
+      await deleteDocument(selectedDocument.id);
+      await refreshDocuments(selectedProjectId);
+      setSaveMessage("Document removed from workspace.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to delete document");
+    } finally { setBusy(false); }
+  }
+
   return (
     <div className="app-shell">
       <header className="toolbar">
@@ -318,6 +333,7 @@ export function WorkspaceShell() {
                     <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>
                     <button type="button" onClick={() => void handleExport()} disabled={busy || !selectedDocument}>Export .md</button>
                     <button type="button" onClick={() => void handleSave("manual")} disabled={busy || !isDirty}>Save</button>
+                    <button type="button" onClick={() => void handleDelete()} disabled={busy || !selectedDocument}>Delete</button>
                   </div>
                 </div>
                 <textarea

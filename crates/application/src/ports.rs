@@ -56,4 +56,10 @@ pub trait DocumentRepository {
         &self,
         input: UpdateDocumentContentInput,
     ) -> impl std::future::Future<Output = AppResult<Document>> + Send;
+
+    fn soft_delete_document(
+        &self,
+        document_id: &str,
+        now_utc: &str,
+    ) -> impl std::future::Future<Output = AppResult<()>> + Send;
 }

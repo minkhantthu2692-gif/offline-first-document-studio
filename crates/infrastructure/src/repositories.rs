@@ -155,6 +155,21 @@ impl DocumentRepository for SqliteDocumentRepository {
             .await?
             .ok_or_else(|| AppError::not_found("document not found after update"))
     }
+
+    async fn soft_delete_document(&self, document_id: &str, now_utc: &str) -> AppResult<()> {
+        let result = sqlx::query(
+            "UPDATE documents SET deleted_at = ?1, updated_at = ?1 WHERE id = ?2 AND deleted_at IS NULL",
+        )
+        .bind(now_utc)
+        .bind(document_id)
+        .execute(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+        if result.rows_affected() == 0 {
+            return Err(AppError::not_found("document not found"));
+        }
+        Ok(())
+    }
 }
 
 fn row_to_project(row: sqlx::sqlite::SqliteRow) -> Project {
@@ -265,6 +280,12 @@ mod tests {
 
         let missing = get_document(&document_repo, "missing").await.expect("query missing");
         assert!(missing.is_none());
+
+        studio_application::delete_document(&document_repo, &doc.id, "2026-03-11T00:02:00Z")
+            .await
+            .expect("delete document");
+        let deleted = get_document(&document_repo, &doc.id).await.expect("query deleted");
+        assert!(deleted.is_none());
 
         pool.close().await;
     }

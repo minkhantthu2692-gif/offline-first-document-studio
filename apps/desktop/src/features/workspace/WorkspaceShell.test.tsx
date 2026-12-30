@@ -17,6 +17,7 @@ vi.mock("../../lib/tauri", () => ({
   updateDocumentContent: vi.fn(),
   importMarkdown: vi.fn(),
   exportMarkdown: vi.fn(),
+  deleteDocument: vi.fn(),
 }));
 
 describe("WorkspaceShell", () => {
