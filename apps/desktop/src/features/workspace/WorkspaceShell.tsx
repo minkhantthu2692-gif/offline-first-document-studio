@@ -347,6 +347,7 @@ export function WorkspaceShell() {
                   <p className="panel__meta">
                     Document: {selectedDocument.title}{isDirty ? " (unsaved)" : ""}
                     {selectedDocument.source_path ? ` · Source: ${selectedDocument.source_path}` : " · Source: local draft"}
+                    {` · Updated: ${selectedDocument.updated_at}`}
                   </p>
                   <div className="editor-toolbar__actions">
                     <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>
