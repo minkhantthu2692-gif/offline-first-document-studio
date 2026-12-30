@@ -1,6 +1,8 @@
 //! Infrastructure layer: concrete adapters (filesystem, SQLite, keychain, providers).
 //!
-//! Bootstrap slice provides safe structured logging initialization only.
+//! Bootstrap/M1 slice provides safe structured logging initialization and SQLite bootstrap.
+
+pub mod db;
 
 use tracing_subscriber::EnvFilter;
 

@@ -1,6 +1,18 @@
 # SQLite migrations
 
-Add ordered, immutable SQL migrations here. The first implementation task must define
-identifier format, timestamp format, foreign-key policy, transaction boundaries, and
-migration test strategy before creating the initial schema. Never edit a migration
-after release; append a new migration instead.
+Ordered, immutable SQL migrations live here.
+
+## Conventions
+- Naming: `NNNN_description.sql` (zero-padded sequence).
+- IDs: ULID `TEXT` primary keys.
+- Timestamps: UTC RFC 3339 `TEXT` (e.g. `2026-03-11T00:00:00Z`).
+- Foreign keys: must be enabled per connection (`PRAGMA foreign_keys = ON`).
+- Journal mode: WAL preferred for local app DB.
+
+## Rules
+- Never edit a released migration; append a new migration instead.
+- Test migrations on fresh DBs and upgrade paths.
+- Keep schema changes transactional where SQLite allows.
+
+## Current migrations
+- `0001_initial.sql` — baseline `projects` and `documents` tables.

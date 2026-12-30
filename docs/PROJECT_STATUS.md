@@ -1,7 +1,7 @@
 # Project Status
 
 ## Phase
-M0 engineering foundation — baseline scaffold implemented locally (Windows). CI not yet proven on GitHub runners.
+M1 local data/workspace foundation in progress (M1-T1 SQLite bootstrap landed locally). M0 baseline scaffold is in place. CI not yet proven on GitHub runners.
 
 ## Decisions already agreed
 - Desktop application; Windows, macOS, Linux.
@@ -24,6 +24,11 @@ M0 engineering foundation — baseline scaffold implemented locally (Windows). C
 - React+TypeScript (Vite, npm) frontend with typed Tauri invoke wrapper.
 - Minimal 3-region resizable workspace shell (source/docs, editor canvas, AI/tools) using design tokens; no fake document/AI behavior.
 - GitHub Actions CI workflow for Rust/frontend checks on Windows/macOS/Linux.
+
+## Implemented (M1-T1 local storage foundation, local/uncommitted)
+- Documented DB conventions: ULID TEXT IDs, UTC RFC3339 TEXT timestamps, FK ON, WAL, busy timeout.
+- Added `migrations/sqlite/0001_initial.sql` (baseline `projects` + `documents` schema/indexes/foreign keys).
+- Added infrastructure SQLite bootstrap (`connect`/`run_migrations`/`initialize`) with integration tests for migration + FK enforcement + basic insert/query round trip.
 
 ## Not yet implemented
 Most product features. This bootstrap is not a claim that document editing, OCR, provider integrations, translation, image generation, TTS, or production installers are already functional.

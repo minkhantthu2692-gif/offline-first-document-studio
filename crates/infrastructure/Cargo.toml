@@ -7,5 +7,12 @@ authors.workspace = true
 description = "Infrastructure adapters for Offline-First Document Studio"
 
 [dependencies]
+studio-shared.workspace = true
 tracing.workspace = true
 tracing-subscriber.workspace = true
+sqlx.workspace = true
+tokio.workspace = true
+libsqlite3-sys.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
