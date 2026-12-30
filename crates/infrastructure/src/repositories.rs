@@ -148,6 +148,11 @@ impl DocumentRepository for SqliteDocumentRepository {
         .map(row_to_document)
         .ok_or_else(|| AppError::not_found("document not found"))?;
 
+        if existing.content_markdown == input.content_markdown {
+            tx.commit().await.map_err(map_sqlx_error)?;
+            return Ok(existing);
+        }
+
         let next_version_no: i64 = sqlx::query_scalar(
             "SELECT COALESCE(MAX(version_no), 0) + 1 FROM document_versions WHERE document_id = ?1",
         )
