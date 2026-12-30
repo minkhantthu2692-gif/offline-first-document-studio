@@ -105,6 +105,18 @@ pub async fn count_document_versions<R: DocumentRepository + Sync>(
     repo.count_document_versions(document_id).await
 }
 
+pub async fn list_document_versions<R: DocumentRepository + Sync>(
+    repo: &R,
+    document_id: &str,
+    limit: i64,
+) -> AppResult<Vec<studio_domain::DocumentVersion>> {
+    if document_id.trim().is_empty() {
+        return Err(AppError::validation("document_id is required"));
+    }
+    let safe_limit = limit.clamp(1, 100);
+    repo.list_document_versions(document_id, safe_limit).await
+}
+
 fn validate_project_name(name: &str) -> AppResult<()> {
     if name.trim().is_empty() {
         return Err(AppError::validation("project name is required"));

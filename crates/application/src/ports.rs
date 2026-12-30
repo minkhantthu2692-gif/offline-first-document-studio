@@ -74,4 +74,10 @@ pub trait DocumentRepository {
         &self,
         document_id: &str,
     ) -> impl std::future::Future<Output = AppResult<i64>> + Send;
+
+    fn list_document_versions(
+        &self,
+        document_id: &str,
+        limit: i64,
+    ) -> impl std::future::Future<Output = AppResult<Vec<studio_domain::DocumentVersion>>> + Send;
 }

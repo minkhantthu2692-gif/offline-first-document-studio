@@ -246,6 +246,36 @@ impl DocumentRepository for SqliteDocumentRepository {
                 .map_err(map_sqlx_error)?;
         Ok(count)
     }
+
+    async fn list_document_versions(
+        &self,
+        document_id: &str,
+        limit: i64,
+    ) -> AppResult<Vec<studio_domain::DocumentVersion>> {
+        let rows = sqlx::query(
+            "SELECT id, document_id, version_no, title, created_at
+             FROM document_versions
+             WHERE document_id = ?1
+             ORDER BY version_no DESC
+             LIMIT ?2",
+        )
+        .bind(document_id)
+        .bind(limit)
+        .fetch_all(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        Ok(rows
+            .into_iter()
+            .map(|row| studio_domain::DocumentVersion {
+                id: row.get("id"),
+                document_id: row.get("document_id"),
+                version_no: row.get("version_no"),
+                title: row.get("title"),
+                created_at: row.get("created_at"),
+            })
+            .collect())
+    }
 }
 
 fn row_to_project(row: sqlx::sqlite::SqliteRow) -> Project {

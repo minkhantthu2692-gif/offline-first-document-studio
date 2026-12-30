@@ -84,6 +84,18 @@ export async function renameDocument(documentId: string, title: string): Promise
   return invoke<Document>("rename_document_command", { request: { documentId, title } });
 }
 
+export type DocumentVersion = {
+  id: string;
+  document_id: string;
+  version_no: number;
+  title: string;
+  created_at: string;
+};
+
 export async function countDocumentVersions(documentId: string): Promise<number> {
   return invoke<number>("count_document_versions_command", { documentId });
+}
+
+export async function listDocumentVersions(documentId: string, limit = 20): Promise<DocumentVersion[]> {
+  return invoke<DocumentVersion[]>("list_document_versions_command", { documentId, limit });
 }

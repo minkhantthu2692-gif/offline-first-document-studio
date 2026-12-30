@@ -2,12 +2,12 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 version-history hardening — skip snapshot when content unchanged (local verification complete; awaiting commit/push approval).
-- Last completed: `cfc9043` document version count pushed (`main` synced with `origin/main`).
-- Next task: manual GUI QA pass for markdown vertical slice; then version listing/restore UX and retention/compaction policy.
+- Current task: M2 version-history API — list document versions (local verification complete; awaiting commit/push approval).
+- Last completed: `e9f3327` skip snapshot for unchanged content pushed (`main` synced with `origin/main`).
+- Next task: version list/restore UX in desktop UI; then retention/compaction policy; then manual GUI QA pass.
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test` (1 passed), `npm run build`.
-- Known risks: Autosave/manual saves still create snapshot rows on every content change (needs retention/compaction policy). No version list/restore UI yet (count only). No conflict handling. No GUI smoke test run in this environment.
+- Known risks: Version list command exists but no UI yet. No restore flow. Autosave snapshot volume still needs retention/compaction policy. No GUI smoke test run in this environment.
 - Git state: local uncommitted changes for this slice.
 
 ## M1-T1 scope (this task)

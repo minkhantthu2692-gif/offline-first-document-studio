@@ -224,6 +224,16 @@ async fn count_document_versions_command(
     count_document_versions(&repo, &document_id).await
 }
 
+#[tauri::command]
+async fn list_document_versions_command(
+    state: State<'_, AppState>,
+    document_id: String,
+    limit: Option<i64>,
+) -> Result<Vec<studio_domain::DocumentVersion>, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    studio_application::list_document_versions(&repo, &document_id, limit.unwrap_or(20)).await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
@@ -250,7 +260,8 @@ pub fn run() {
             export_markdown_command,
             delete_document_command,
             rename_document_command,
-            count_document_versions_command
+            count_document_versions_command,
+            list_document_versions_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");

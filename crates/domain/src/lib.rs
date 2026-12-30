@@ -45,6 +45,15 @@ pub struct Document {
     pub deleted_at: Option<String>,
 }
 
+#[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
+pub struct DocumentVersion {
+    pub id: String,
+    pub document_id: String,
+    pub version_no: i64,
+    pub title: String,
+    pub created_at: String,
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
