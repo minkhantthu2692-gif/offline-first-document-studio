@@ -21,6 +21,7 @@ vi.mock("../../lib/tauri", () => ({
   renameDocument: vi.fn(),
   countDocumentVersions: vi.fn().mockResolvedValue(0),
   listDocumentVersions: vi.fn().mockResolvedValue([]),
+  restoreDocumentVersion: vi.fn(),
 }));
 
 describe("WorkspaceShell", () => {

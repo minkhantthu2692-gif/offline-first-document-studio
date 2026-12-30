@@ -12,6 +12,7 @@ import {
   listDocuments,
   listProjects,
   renameDocument,
+  restoreDocumentVersion,
   updateDocumentContent,
   type Document,
   type DocumentVersion,
@@ -311,6 +312,24 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
+  async function handleRestoreVersion(versionId: string) {
+    if (!selectedDocument || busy) return;
+    const ok = window.confirm("Restore this version as the current document content? A new snapshot will be saved.");
+    if (!ok) return;
+    setBusy(true); setError(null); setSaveMessage(null);
+    try {
+      const restored = await restoreDocumentVersion(selectedDocument.id, versionId);
+      setSelectedDocument(restored);
+      setEditorContent(restored.content_markdown);
+      setIsDirty(false);
+      setDocuments((prev) => prev.map((d) => (d.id === restored.id ? restored : d)));
+      await refreshVersions(restored.id);
+      setSaveMessage("Version restored locally.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to restore version");
+    } finally { setBusy(false); }
+  }
+
   return (
     <div className="app-shell">
       <header className="toolbar">
@@ -440,9 +459,14 @@ export function WorkspaceShell() {
             ) : (
               <ul className="item-list" aria-label="Document versions">
                 {versions.map((v) => (
-                  <li key={v.id} className="list-item">
-                    <span>v{v.version_no}</span>
-                    <span className="panel__meta"> · {v.created_at}</span>
+                  <li key={v.id} className="list-item version-item">
+                    <div>
+                      <span>v{v.version_no}</span>
+                      <span className="panel__meta"> · {v.created_at}</span>
+                    </div>
+                    <button type="button" onClick={() => void handleRestoreVersion(v.id)} disabled={busy}>
+                      Restore
+                    </button>
                   </li>
                 ))}
               </ul>

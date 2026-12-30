@@ -234,6 +234,29 @@ async fn list_document_versions_command(
     studio_application::list_document_versions(&repo, &document_id, limit.unwrap_or(20)).await
 }
 
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct RestoreDocumentVersionRequest {
+    document_id: String,
+    version_id: String,
+}
+
+#[tauri::command]
+async fn restore_document_version_command(
+    state: State<'_, AppState>,
+    request: RestoreDocumentVersionRequest,
+) -> Result<Document, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    studio_application::restore_document_version(
+        &repo,
+        &request.document_id,
+        &request.version_id,
+        &now,
+    )
+    .await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
@@ -261,7 +284,8 @@ pub fn run() {
             delete_document_command,
             rename_document_command,
             count_document_versions_command,
-            list_document_versions_command
+            list_document_versions_command,
+            restore_document_version_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");

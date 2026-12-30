@@ -80,4 +80,10 @@ pub trait DocumentRepository {
         document_id: &str,
         limit: i64,
     ) -> impl std::future::Future<Output = AppResult<Vec<studio_domain::DocumentVersion>>> + Send;
+
+    fn get_document_version_content(
+        &self,
+        document_id: &str,
+        version_id: &str,
+    ) -> impl std::future::Future<Output = AppResult<Option<String>>> + Send;
 }

@@ -99,3 +99,7 @@ export async function countDocumentVersions(documentId: string): Promise<number>
 export async function listDocumentVersions(documentId: string, limit = 20): Promise<DocumentVersion[]> {
   return invoke<DocumentVersion[]>("list_document_versions_command", { documentId, limit });
 }
+
+export async function restoreDocumentVersion(documentId: string, versionId: string): Promise<Document> {
+  return invoke<Document>("restore_document_version_command", { request: { documentId, versionId } });
+}

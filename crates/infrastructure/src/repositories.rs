@@ -292,6 +292,22 @@ impl DocumentRepository for SqliteDocumentRepository {
             })
             .collect())
     }
+
+    async fn get_document_version_content(
+        &self,
+        document_id: &str,
+        version_id: &str,
+    ) -> AppResult<Option<String>> {
+        let row = sqlx::query(
+            "SELECT content_markdown FROM document_versions WHERE document_id = ?1 AND id = ?2",
+        )
+        .bind(document_id)
+        .bind(version_id)
+        .fetch_optional(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+        Ok(row.map(|r| r.get("content_markdown")))
+    }
 }
 
 fn row_to_project(row: sqlx::sqlite::SqliteRow) -> Project {

@@ -2,12 +2,12 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 version-history hardening — basic snapshot retention (local verification complete; awaiting commit/push approval).
-- Last completed: `cfa9630` recent document versions UI pushed (`main` synced with `origin/main`).
-- Next task: version restore UX (non-destructive) and manual GUI QA pass.
+- Current task: M2 version restore UX (non-destructive) (local verification complete; awaiting commit/push approval).
+- Last completed: `d412abd` version snapshot retention cap pushed (`main` synced with `origin/main`).
+- Next task: manual GUI QA pass for markdown vertical slice; then M2 editor/import hardening (TipTap bridge later) and retention policy config.
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test` (1 passed), `npm run build`.
-- Known risks: Retention keeps latest 50 snapshots per document (hardcoded MVP policy). No version restore UI. No GUI smoke test run in this environment.
+- Known risks: Restore copies version content into current document via normal save path (creates a snapshot). No diff preview before restore. No GUI smoke test run in this environment.
 - Git state: local uncommitted changes for this slice.
 
 ## M1-T1 scope (this task)

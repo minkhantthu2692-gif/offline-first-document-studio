@@ -117,6 +117,33 @@ pub async fn list_document_versions<R: DocumentRepository + Sync>(
     repo.list_document_versions(document_id, safe_limit).await
 }
 
+pub async fn restore_document_version<R: DocumentRepository + Sync>(
+    repo: &R,
+    document_id: &str,
+    version_id: &str,
+    now_utc: &str,
+) -> AppResult<Document> {
+    if document_id.trim().is_empty() {
+        return Err(AppError::validation("document_id is required"));
+    }
+    if version_id.trim().is_empty() {
+        return Err(AppError::validation("version_id is required"));
+    }
+    let content = repo
+        .get_document_version_content(document_id, version_id)
+        .await?
+        .ok_or_else(|| AppError::not_found("document version not found"))?;
+    update_document_content(
+        repo,
+        UpdateDocumentContentInput {
+            document_id: document_id.to_string(),
+            content_markdown: content,
+            now_utc: now_utc.to_string(),
+        },
+    )
+    .await
+}
+
 fn validate_project_name(name: &str) -> AppResult<()> {
     if name.trim().is_empty() {
         return Err(AppError::validation("project name is required"));
