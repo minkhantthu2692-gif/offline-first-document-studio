@@ -20,6 +20,13 @@ pub struct CreateDocumentInput {
     pub now_utc: String,
 }
 
+#[derive(Debug, Clone)]
+pub struct UpdateDocumentContentInput {
+    pub document_id: String,
+    pub content_markdown: String,
+    pub now_utc: String,
+}
+
 pub trait ProjectRepository {
     fn create_project(
         &self,
@@ -44,4 +51,9 @@ pub trait DocumentRepository {
         &self,
         document_id: &str,
     ) -> impl std::future::Future<Output = AppResult<Option<Document>>> + Send;
+
+    fn update_document_content(
+        &self,
+        input: UpdateDocumentContentInput,
+    ) -> impl std::future::Future<Output = AppResult<Document>> + Send;
 }

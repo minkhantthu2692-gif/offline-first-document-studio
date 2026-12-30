@@ -58,3 +58,12 @@ export async function createDocument(
 export async function getDocument(documentId: string): Promise<Document | null> {
   return invoke<Document | null>("get_document_command", { documentId });
 }
+
+export async function updateDocumentContent(
+  documentId: string,
+  contentMarkdown: string,
+): Promise<Document> {
+  return invoke<Document>("update_document_content_command", {
+    request: { documentId, contentMarkdown },
+  });
+}

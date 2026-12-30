@@ -1,6 +1,7 @@
 use sqlx::Row;
 use studio_application::{
     CreateDocumentInput, CreateProjectInput, DocumentRepository, ProjectRepository,
+    UpdateDocumentContentInput,
 };
 use studio_domain::{Document, Project};
 use studio_shared::{AppError, AppResult};
@@ -128,6 +129,31 @@ impl DocumentRepository for SqliteDocumentRepository {
         .map_err(map_sqlx_error)?;
 
         Ok(row.map(row_to_document))
+    }
+
+    async fn update_document_content(
+        &self,
+        input: UpdateDocumentContentInput,
+    ) -> AppResult<Document> {
+        let result = sqlx::query(
+            "UPDATE documents
+             SET content_markdown = ?1, updated_at = ?2
+             WHERE id = ?3 AND deleted_at IS NULL",
+        )
+        .bind(&input.content_markdown)
+        .bind(&input.now_utc)
+        .bind(&input.document_id)
+        .execute(&self.pool)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        if result.rows_affected() == 0 {
+            return Err(AppError::not_found("document not found"));
+        }
+
+        self.get_document(&input.document_id)
+            .await?
+            .ok_or_else(|| AppError::not_found("document not found after update"))
     }
 }
 

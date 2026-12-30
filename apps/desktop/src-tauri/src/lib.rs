@@ -2,7 +2,8 @@ use std::path::PathBuf;
 
 use studio_application::{
     create_document, create_project, get_document, get_health as get_health_use_case,
-    list_documents_by_project, list_projects, CreateDocumentInput, CreateProjectInput,
+    list_documents_by_project, list_projects, update_document_content, CreateDocumentInput,
+    CreateProjectInput, UpdateDocumentContentInput,
 };
 use studio_domain::{Document, HealthStatus, Project};
 use studio_infrastructure::db::{self, DatabaseConfig, DbPool};
@@ -28,6 +29,13 @@ struct CreateDocumentRequest {
     project_id: String,
     title: String,
     content_markdown: Option<String>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct UpdateDocumentContentRequest {
+    document_id: String,
+    content_markdown: String,
 }
 
 fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, AppError> {
@@ -112,6 +120,24 @@ async fn get_document_command(
     get_document(&repo, &document_id).await
 }
 
+#[tauri::command]
+async fn update_document_content_command(
+    state: State<'_, AppState>,
+    request: UpdateDocumentContentRequest,
+) -> Result<Document, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    update_document_content(
+        &repo,
+        UpdateDocumentContentInput {
+            document_id: request.document_id,
+            content_markdown: request.content_markdown,
+            now_utc: now,
+        },
+    )
+    .await
+}
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     studio_infrastructure::init_logging();
@@ -131,7 +157,8 @@ pub fn run() {
             create_project_command,
             list_documents_command,
             create_document_command,
-            get_document_command
+            get_document_command,
+            update_document_content_command
         ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");

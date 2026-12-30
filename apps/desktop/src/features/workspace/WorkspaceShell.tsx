@@ -5,6 +5,7 @@ import {
   getHealth,
   listDocuments,
   listProjects,
+  updateDocumentContent,
   type Document,
   type Project,
 } from "../../lib/tauri";
@@ -29,10 +30,12 @@ export function WorkspaceShell() {
   const [documents, setDocuments] = useState<Document[]>([]);
   const [selectedProjectId, setSelectedProjectId] = useState<string | null>(null);
   const [selectedDocument, setSelectedDocument] = useState<Document | null>(null);
+  const [editorContent, setEditorContent] = useState("");
   const [newProjectName, setNewProjectName] = useState("");
   const [newDocumentTitle, setNewDocumentTitle] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const dragRef = useRef<{ target: DragTarget; startX: number; startWidth: number } | null>(null);
 
   const refreshProjects = useCallback(async (preferredProjectId?: string | null) => {
@@ -46,19 +49,23 @@ export function WorkspaceShell() {
     return nextSelected;
   }, []);
 
-  const refreshDocuments = useCallback(async (projectId: string | null) => {
+  const refreshDocuments = useCallback(async (projectId: string | null, preferredDocId?: string | null) => {
     if (!projectId) {
       setDocuments([]);
       setSelectedDocument(null);
+      setEditorContent("");
       return;
     }
     const docs = await listDocuments(projectId);
     setDocuments(docs);
-    setSelectedDocument((current) => {
-      if (!current) return docs[0] ?? null;
-      return docs.find((d) => d.id === current.id) ?? docs[0] ?? null;
-    });
-  }, []);
+    const next =
+      (preferredDocId && docs.find((d) => d.id === preferredDocId)) ||
+      (selectedDocument && docs.find((d) => d.id === selectedDocument.id)) ||
+      docs[0] ||
+      null;
+    setSelectedDocument(next);
+    setEditorContent(next?.content_markdown ?? "");
+  }, [selectedDocument]);
 
   useEffect(() => {
     let active = true;
@@ -79,23 +86,26 @@ export function WorkspaceShell() {
     return () => {
       active = false;
     };
-  }, [refreshDocuments, refreshProjects]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   useEffect(() => {
-    void refreshDocuments(selectedProjectId).catch((e: unknown) => {
-      setError(e instanceof Error ? e.message : "Failed to load documents");
-    });
-  }, [refreshDocuments, selectedProjectId]);
+    void (async () => {
+      try {
+        await refreshDocuments(selectedProjectId);
+      } catch (e) {
+        setError(e instanceof Error ? e.message : "Failed to load documents");
+      }
+    })();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [selectedProjectId]);
 
   const onPointerMove = useCallback((event: PointerEvent) => {
     const drag = dragRef.current;
     if (!drag) return;
     const delta = event.clientX - drag.startX;
-    if (drag.target === "left") {
-      setLeftWidth(clampWidth(drag.startWidth + delta));
-    } else if (drag.target === "right") {
-      setRightWidth(clampWidth(drag.startWidth - delta));
-    }
+    if (drag.target === "left") setLeftWidth(clampWidth(drag.startWidth + delta));
+    else if (drag.target === "right") setRightWidth(clampWidth(drag.startWidth - delta));
   }, []);
 
   const stopDragging = useCallback(() => {
@@ -107,56 +117,56 @@ export function WorkspaceShell() {
 
   const startDragging = (target: Exclude<DragTarget, null>) => (event: React.PointerEvent) => {
     event.preventDefault();
-    dragRef.current = {
-      target,
-      startX: event.clientX,
-      startWidth: target === "left" ? leftWidth : rightWidth,
-    };
+    dragRef.current = { target, startX: event.clientX, startWidth: target === "left" ? leftWidth : rightWidth };
     setDragging(target);
     window.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", stopDragging);
   };
 
-  useEffect(() => {
-    return () => {
-      window.removeEventListener("pointermove", onPointerMove);
-      window.removeEventListener("pointerup", stopDragging);
-    };
+  useEffect(() => () => {
+    window.removeEventListener("pointermove", onPointerMove);
+    window.removeEventListener("pointerup", stopDragging);
   }, [onPointerMove, stopDragging]);
 
   async function handleCreateProject(event: React.FormEvent) {
     event.preventDefault();
     const name = newProjectName.trim();
     if (!name || busy) return;
-    setBusy(true);
-    setError(null);
+    setBusy(true); setError(null);
     try {
       const project = await createProject(name);
       setNewProjectName("");
       await refreshProjects(project.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to create project");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
   }
 
   async function handleCreateDocument(event: React.FormEvent) {
     event.preventDefault();
     const title = newDocumentTitle.trim();
     if (!title || !selectedProjectId || busy) return;
-    setBusy(true);
-    setError(null);
+    setBusy(true); setError(null);
     try {
       const doc = await createDocument(selectedProjectId, title, "");
       setNewDocumentTitle("");
-      await refreshDocuments(selectedProjectId);
-      setSelectedDocument(doc);
+      await refreshDocuments(selectedProjectId, doc.id);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to create document");
-    } finally {
-      setBusy(false);
-    }
+    } finally { setBusy(false); }
+  }
+
+  async function handleSave() {
+    if (!selectedDocument || busy) return;
+    setBusy(true); setError(null); setSaveMessage(null);
+    try {
+      const updated = await updateDocumentContent(selectedDocument.id, editorContent);
+      setSelectedDocument(updated);
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setSaveMessage("Saved locally.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to save document");
+    } finally { setBusy(false); }
   }
 
   return (
@@ -164,37 +174,21 @@ export function WorkspaceShell() {
       <header className="toolbar">
         <div className="toolbar__title">
           <span className="toolbar__name">Offline-First Document Studio</span>
-          <span className="toolbar__meta">Local workspace bootstrap (M0/M1)</span>
+          <span className="toolbar__meta">Local workspace bootstrap (M1)</span>
         </div>
         <div className="toolbar__actions">
-          <span className="status-pill" aria-live="polite">
-            {healthLabel}
-          </span>
+          <span className="status-pill" aria-live="polite">{healthLabel}</span>
         </div>
       </header>
 
-      <main
-        className="workspace"
-        style={
-          {
-            "--left-width": `${leftWidth}px`,
-            "--right-width": `${rightWidth}px`,
-          } as React.CSSProperties
-        }
-      >
+      <main className="workspace" style={{ "--left-width": `${leftWidth}px`, "--right-width": `${rightWidth}px` } as React.CSSProperties}>
         <section className="panel" aria-label="Source and document tree panel">
           <div className="panel__header">Projects / Documents</div>
           <div className="panel__body">
             <form onSubmit={handleCreateProject} className="stack-form">
               <label className="field-label" htmlFor="project-name">New project</label>
               <div className="inline-form">
-                <input
-                  id="project-name"
-                  className="text-input"
-                  value={newProjectName}
-                  onChange={(e) => setNewProjectName(e.target.value)}
-                  placeholder="Project name"
-                />
+                <input id="project-name" className="text-input" value={newProjectName} onChange={(e) => setNewProjectName(e.target.value)} placeholder="Project name" />
                 <button type="submit" disabled={busy || !newProjectName.trim()}>Create</button>
               </div>
             </form>
@@ -206,11 +200,7 @@ export function WorkspaceShell() {
                 <ul className="item-list" aria-label="Projects">
                   {projects.map((project) => (
                     <li key={project.id}>
-                      <button
-                        type="button"
-                        className={project.id === selectedProjectId ? "list-item list-item--active" : "list-item"}
-                        onClick={() => setSelectedProjectId(project.id)}
-                      >
+                      <button type="button" className={project.id === selectedProjectId ? "list-item list-item--active" : "list-item"} onClick={() => setSelectedProjectId(project.id)}>
                         {project.name}
                       </button>
                     </li>
@@ -224,14 +214,7 @@ export function WorkspaceShell() {
             <form onSubmit={handleCreateDocument} className="stack-form">
               <label className="field-label" htmlFor="document-title">New document</label>
               <div className="inline-form">
-                <input
-                  id="document-title"
-                  className="text-input"
-                  value={newDocumentTitle}
-                  onChange={(e) => setNewDocumentTitle(e.target.value)}
-                  placeholder="Document title"
-                  disabled={!selectedProjectId}
-                />
+                <input id="document-title" className="text-input" value={newDocumentTitle} onChange={(e) => setNewDocumentTitle(e.target.value)} placeholder="Document title" disabled={!selectedProjectId} />
                 <button type="submit" disabled={busy || !selectedProjectId || !newDocumentTitle.trim()}>Create</button>
               </div>
             </form>
@@ -245,11 +228,7 @@ export function WorkspaceShell() {
                 <ul className="item-list" aria-label="Documents">
                   {documents.map((doc) => (
                     <li key={doc.id}>
-                      <button
-                        type="button"
-                        className={doc.id === selectedDocument?.id ? "list-item list-item--active" : "list-item"}
-                        onClick={() => setSelectedDocument(doc)}
-                      >
+                      <button type="button" className={doc.id === selectedDocument?.id ? "list-item list-item--active" : "list-item"} onClick={() => { setSelectedDocument(doc); setEditorContent(doc.content_markdown); setSaveMessage(null); }}>
                         {doc.title}
                       </button>
                     </li>
@@ -261,52 +240,42 @@ export function WorkspaceShell() {
           </div>
         </section>
 
-        <div
-          className="splitter"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize source panel"
-          tabIndex={0}
-          data-active={dragging === "left"}
-          onPointerDown={startDragging("left")}
-        />
+        <div className="splitter" role="separator" aria-orientation="vertical" aria-label="Resize source panel" tabIndex={0} data-active={dragging === "left"} onPointerDown={startDragging("left")} />
 
         <section className="panel editor-canvas" aria-label="Editor canvas panel">
           <div className="panel__header">Editor</div>
           <div className="panel__body">
             {selectedDocument ? (
               <>
-                <p className="panel__meta">Document: {selectedDocument.title}</p>
-                <pre className="document-preview">{selectedDocument.content_markdown || "(Empty markdown document)"}</pre>
+                <div className="editor-toolbar">
+                  <p className="panel__meta">Document: {selectedDocument.title}</p>
+                  <div className="editor-toolbar__actions">
+                    <button type="button" onClick={() => void handleSave()} disabled={busy}>Save</button>
+                  </div>
+                </div>
+                <textarea
+                  className="editor-textarea"
+                  aria-label="Markdown editor"
+                  value={editorContent}
+                  onChange={(e) => { setEditorContent(e.target.value); setSaveMessage(null); }}
+                  spellCheck={false}
+                />
                 <p className="panel__placeholder">
-                  Read-only preview in this slice. Import/edit/autosave comes next.
+                  {saveMessage ?? "Manual save only in this slice. Content is stored locally in SQLite."}
                 </p>
               </>
             ) : (
-              <p className="panel__placeholder">
-                Select or create a document. Markdown editing/import/save will be the next vertical slice.
-              </p>
+              <p className="panel__placeholder">Select or create a document. Markdown editing/import/export will continue in the next slice.</p>
             )}
           </div>
         </section>
 
-        <div
-          className="splitter"
-          role="separator"
-          aria-orientation="vertical"
-          aria-label="Resize tools panel"
-          tabIndex={0}
-          data-active={dragging === "right"}
-          onPointerDown={startDragging("right")}
-        />
+        <div className="splitter" role="separator" aria-orientation="vertical" aria-label="Resize tools panel" tabIndex={0} data-active={dragging === "right"} onPointerDown={startDragging("right")} />
 
         <section className="panel" aria-label="AI and tools panel">
           <div className="panel__header">AI / Tools</div>
           <div className="panel__body">
-            <p className="panel__placeholder">
-              AI is optional and disabled by default. Provider configuration and job workflows will
-              be added after core local document foundations.
-            </p>
+            <p className="panel__placeholder">AI is optional and disabled by default. Provider configuration and job workflows will be added after core local document foundations.</p>
           </div>
         </section>
       </main>

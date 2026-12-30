@@ -7,7 +7,10 @@ pub mod ports;
 use studio_domain::{Document, HealthStatus, Project};
 use studio_shared::{AppError, AppResult};
 
-pub use ports::{CreateDocumentInput, CreateProjectInput, DocumentRepository, ProjectRepository};
+pub use ports::{
+    CreateDocumentInput, CreateProjectInput, DocumentRepository, ProjectRepository,
+    UpdateDocumentContentInput,
+};
 
 /// Returns a basic health status for bootstrap/smoke checks.
 pub fn get_health() -> AppResult<HealthStatus> {
@@ -56,6 +59,16 @@ pub async fn get_document<R: DocumentRepository + Sync>(
         return Err(AppError::validation("document_id is required"));
     }
     repo.get_document(document_id).await
+}
+
+pub async fn update_document_content<R: DocumentRepository + Sync>(
+    repo: &R,
+    input: UpdateDocumentContentInput,
+) -> AppResult<Document> {
+    if input.document_id.trim().is_empty() {
+        return Err(AppError::validation("document_id is required"));
+    }
+    repo.update_document_content(input).await
 }
 
 fn validate_project_name(name: &str) -> AppResult<()> {
