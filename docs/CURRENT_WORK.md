@@ -2,8 +2,8 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 hardening — frontend test for version list/restore UI (local verification complete; awaiting commit/push approval).
-- Last completed: `4ac23de` version retention cap test pushed (`main` synced with `origin/main`).
+- Current task: M2 docs/QA hardening — update manual QA checklist for versioning flows (local verification complete; awaiting commit/push approval).
+- Last completed: `1b29044` version list/restore UI test pushed (`main` synced with `origin/main`).
 - Next task: manual GUI QA pass for markdown vertical slice (needs local GUI run); then M2 editor/import hardening (TipTap bridge) and retention policy config.
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test`, `npm run build`.
