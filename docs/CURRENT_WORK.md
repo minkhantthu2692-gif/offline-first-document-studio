@@ -2,16 +2,16 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: Record manual GUI QA result (user-reported) and plan next M2 slice.
-- Last completed: `f1ada01` manual QA checklist expanded (`main` synced with `origin/main`).
-- Next task: M2 editor/import hardening (scoped) — start with a small, dependency-light improvement or TipTap bridge planning/ADR (no new deps without review).
+- Current task: M2 UX hardening — clarify restore no-op messaging (local verification complete; awaiting commit/push approval).
+- Last completed: `1305c02` user-reported manual QA pass recorded (`main` synced with `origin/main`).
+- Next task: M2 editor/import hardening (scoped) — TipTap bridge planning/ADR before adding dependencies, or another small local UX improvement.
 - Tests run:
-  - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0) on latest code slices. Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test`, `npm run build`.
+  - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test`, `npm run build`.
   - Frontend tests cover workspace shell render and version list/restore controls.
   - Infra tests cover: unchanged-save skips snapshot, version list ordering, restore-to-previous-version, and 50-snapshot retention cap.
   - Manual GUI QA: **user reported "testing are good"** (local desktop run; detailed per-step log not provided in chat).
 - Known risks: Version snapshot stores saved content (checkpoint) not pre-change diff; restore uses normal update path (creates snapshot when content differs). No diff preview before restore. Retention limit hardcoded to 50. Manual QA evidence is user-reported, not captured as a detailed checklist artifact.
-- Git state: local uncommitted docs update for QA record.
+- Git state: local uncommitted changes for this slice.
 
 ## M1-T1 scope (this task)
 

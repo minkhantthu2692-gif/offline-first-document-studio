@@ -314,8 +314,9 @@ export function WorkspaceShell() {
 
   async function handleRestoreVersion(versionId: string) {
     if (!selectedDocument || busy) return;
-    const ok = window.confirm("Restore this version as the current document content? A new snapshot will be saved.");
+    const ok = window.confirm("Restore this version as the current document content? A new snapshot will be saved if content changes.");
     if (!ok) return;
+    const beforeContent = selectedDocument.content_markdown;
     setBusy(true); setError(null); setSaveMessage(null);
     try {
       const restored = await restoreDocumentVersion(selectedDocument.id, versionId);
@@ -324,7 +325,11 @@ export function WorkspaceShell() {
       setIsDirty(false);
       setDocuments((prev) => prev.map((d) => (d.id === restored.id ? restored : d)));
       await refreshVersions(restored.id);
-      setSaveMessage("Version restored locally.");
+      setSaveMessage(
+        restored.content_markdown === beforeContent
+          ? "Selected version matches current content. No changes made."
+          : "Version restored locally."
+      );
     } catch (e) {
       setError(e instanceof Error ? e.message : "Failed to restore version");
     } finally { setBusy(false); }
