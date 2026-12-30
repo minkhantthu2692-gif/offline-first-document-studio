@@ -310,7 +310,10 @@ export function WorkspaceShell() {
             {selectedDocument ? (
               <>
                 <div className="editor-toolbar">
-                  <p className="panel__meta">Document: {selectedDocument.title}{isDirty ? " (unsaved)" : ""}</p>
+                  <p className="panel__meta">
+                    Document: {selectedDocument.title}{isDirty ? " (unsaved)" : ""}
+                    {selectedDocument.source_path ? ` · Source: ${selectedDocument.source_path}` : " · Source: local draft"}
+                  </p>
                   <div className="editor-toolbar__actions">
                     <button type="button" onClick={() => void handleImport()} disabled={busy || !selectedProjectId}>Import .md</button>
                     <button type="button" onClick={() => void handleExport()} disabled={busy || !selectedDocument}>Export .md</button>
