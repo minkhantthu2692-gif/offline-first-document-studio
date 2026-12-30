@@ -28,9 +28,10 @@ Before adding any third-party dependency, record a short review. Do not add depe
 ### Editor markdown bridge (M2, ADR 0001)
 - Candidate packages (to verify): TipTap/ProseMirror packages for React markdown editing/serialization.
 - Status: **pending** (do not add to package.json/Cargo.toml until reviewed).
+- Evidence record: `docs/development/dependency-reviews/2026-03-11-tiptap-markdown-bridge.md`
 - Notes to verify:
   - Exact packages needed (minimal set).
-  - License for each package and transitive deps.
+  - License for each package and transitive deps (including `@tiptap/core`, `@tiptap/pm`).
   - Markdown round-trip support for MVP constructs.
   - Bundle size/peer dependency impact.
-  - Maintenance/activity.
+  - Maintenance/activity and markdown extension limitations.
