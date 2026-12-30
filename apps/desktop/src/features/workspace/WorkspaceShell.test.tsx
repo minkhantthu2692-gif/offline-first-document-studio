@@ -3,20 +3,23 @@ import { describe, expect, it, vi } from "vitest";
 import { WorkspaceShell } from "./WorkspaceShell";
 
 vi.mock("../../lib/tauri", () => ({
-  getHealth: vi.fn().mockRejectedValue(new Error("no backend in test")),
+  getHealth: vi.fn().mockResolvedValue({ status: "ok", app_name: "Offline-First Document Studio", version: "0.1.0" }),
+  listProjects: vi.fn().mockResolvedValue([]),
+  listDocuments: vi.fn().mockResolvedValue([]),
+  createProject: vi.fn(),
+  createDocument: vi.fn(),
+  getDocument: vi.fn(),
 }));
 
 describe("WorkspaceShell", () => {
-  it("renders the three bootstrap workspace regions", async () => {
+  it("renders the local workspace shell", async () => {
     render(<WorkspaceShell />);
 
     expect(screen.getByText("Offline-First Document Studio")).toBeInTheDocument();
     expect(screen.getByLabelText("Source and document tree panel")).toBeInTheDocument();
     expect(screen.getByLabelText("Editor canvas panel")).toBeInTheDocument();
     expect(screen.getByLabelText("AI and tools panel")).toBeInTheDocument();
-    expect(
-      screen.getByText("No project loaded. Document tree and source management will be implemented in later milestones."),
-    ).toBeInTheDocument();
-    expect(await screen.findByText("Frontend shell active (backend not connected)")).toBeInTheDocument();
+    expect(await screen.findByText("No projects yet. Create one to start local work.")).toBeInTheDocument();
+    expect(await screen.findByText("ok · v0.1.0")).toBeInTheDocument();
   });
 });

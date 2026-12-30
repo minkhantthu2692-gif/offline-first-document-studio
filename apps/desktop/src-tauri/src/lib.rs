@@ -1,10 +1,115 @@
-use studio_domain::HealthStatus;
-use studio_shared::AppError;
+use std::path::PathBuf;
 
-/// Thin Tauri command: validates/translates boundary and delegates to application use case.
+use studio_application::{
+    create_document, create_project, get_document, get_health as get_health_use_case,
+    list_documents_by_project, list_projects, CreateDocumentInput, CreateProjectInput,
+};
+use studio_domain::{Document, HealthStatus, Project};
+use studio_infrastructure::db::{self, DatabaseConfig, DbPool};
+use studio_infrastructure::ids;
+use studio_infrastructure::repositories::{SqliteDocumentRepository, SqliteProjectRepository};
+use studio_shared::AppError;
+use tauri::{Manager, State};
+
+struct AppState {
+    pool: DbPool,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CreateProjectRequest {
+    name: String,
+    description: Option<String>,
+}
+
+#[derive(serde::Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct CreateDocumentRequest {
+    project_id: String,
+    title: String,
+    content_markdown: Option<String>,
+}
+
+fn db_path(app: &tauri::AppHandle) -> Result<PathBuf, AppError> {
+    let base = app
+        .path()
+        .app_data_dir()
+        .map_err(|e| AppError::internal(format!("failed to resolve app data dir: {e}")))?;
+    Ok(base.join("studio.db"))
+}
+
+/// Thin Tauri command: delegates to application use case.
 #[tauri::command]
 fn get_health() -> Result<HealthStatus, AppError> {
-    studio_application::get_health()
+    get_health_use_case()
+}
+
+#[tauri::command]
+async fn list_projects_command(state: State<'_, AppState>) -> Result<Vec<Project>, AppError> {
+    let repo = SqliteProjectRepository::new(state.pool.clone());
+    list_projects(&repo).await
+}
+
+#[tauri::command]
+async fn create_project_command(
+    state: State<'_, AppState>,
+    request: CreateProjectRequest,
+) -> Result<Project, AppError> {
+    let repo = SqliteProjectRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    create_project(
+        &repo,
+        CreateProjectInput {
+            id: ids::new_id(),
+            name: request.name.trim().to_string(),
+            description: request
+                .description
+                .map(|d| d.trim().to_string())
+                .filter(|d| !d.is_empty()),
+            now_utc: now,
+        },
+    )
+    .await
+}
+
+#[tauri::command]
+async fn list_documents_command(
+    state: State<'_, AppState>,
+    project_id: String,
+) -> Result<Vec<Document>, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    list_documents_by_project(&repo, &project_id).await
+}
+
+#[tauri::command]
+async fn create_document_command(
+    state: State<'_, AppState>,
+    request: CreateDocumentRequest,
+) -> Result<Document, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    let now = ids::now_utc_rfc3339()?;
+    create_document(
+        &repo,
+        CreateDocumentInput {
+            id: ids::new_id(),
+            project_id: request.project_id,
+            title: request.title.trim().to_string(),
+            source_path: None,
+            source_mime: Some("text/markdown".to_string()),
+            content_markdown: request.content_markdown.unwrap_or_default(),
+            now_utc: now,
+        },
+    )
+    .await
+}
+
+#[tauri::command]
+async fn get_document_command(
+    state: State<'_, AppState>,
+    document_id: String,
+) -> Result<Option<Document>, AppError> {
+    let repo = SqliteDocumentRepository::new(state.pool.clone());
+    get_document(&repo, &document_id).await
 }
 
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
@@ -12,7 +117,22 @@ pub fn run() {
     studio_infrastructure::init_logging();
 
     tauri::Builder::default()
-        .invoke_handler(tauri::generate_handler![get_health])
+        .setup(|app| {
+            let path = db_path(app.handle())?;
+            let config = DatabaseConfig::new(path.to_string_lossy().to_string());
+            let pool = tauri::async_runtime::block_on(db::initialize(&config))?;
+            app.manage(AppState { pool });
+            tracing::info!("database initialized");
+            Ok(())
+        })
+        .invoke_handler(tauri::generate_handler![
+            get_health,
+            list_projects_command,
+            create_project_command,
+            list_documents_command,
+            create_document_command,
+            get_document_command
+        ])
         .run(tauri::generate_context!())
         .expect("error while running Offline-First Document Studio");
 }

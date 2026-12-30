@@ -30,6 +30,8 @@ M1 local data/workspace foundation in progress (M1-T1 SQLite bootstrap landed lo
 - Added `migrations/sqlite/0001_initial.sql` (baseline `projects` + `documents` schema/indexes/foreign keys).
 - Added infrastructure SQLite bootstrap (`connect`/`run_migrations`/`initialize`) with integration tests for migration + FK enforcement + basic insert/query round trip.
 - Added domain `Project`/`Document` models, application repository ports/use cases, and SQLite repository implementations with CRUD round-trip integration test.
+- Wired Tauri app startup DB initialization (app data dir) and thin commands for project/document list/create/get.
+- Minimal frontend workspace wiring to create/list/select local projects and documents (read-only document preview; no edit/save/import pipeline yet).
 
 ## Not yet implemented
 Most product features. This bootstrap is not a claim that document editing, OCR, provider integrations, translation, image generation, TTS, or production installers are already functional.
