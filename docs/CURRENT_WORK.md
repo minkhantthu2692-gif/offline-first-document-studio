@@ -2,9 +2,9 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 UX hardening — clarify restore no-op messaging (local verification complete; awaiting commit/push approval).
-- Last completed: `1305c02` user-reported manual QA pass recorded (`main` synced with `origin/main`).
-- Next task: M2 editor/import hardening (scoped) — TipTap bridge planning/ADR before adding dependencies, or another small local UX improvement.
+- Current task: M2 planning — ADR for markdown editor bridge (local verification complete; awaiting commit/push approval).
+- Last completed: `ab6634a` restore no-op message clarification pushed (`main` synced with `origin/main`).
+- Next task: dependency/license review for TipTap/ProseMirror markdown bridge, then minimal editor bridge slice (no new deps before review/approval).
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test`, `npm run build`.
   - Frontend tests cover workspace shell render and version list/restore controls.
