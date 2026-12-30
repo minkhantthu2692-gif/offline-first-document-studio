@@ -135,6 +135,42 @@ impl DocumentRepository for SqliteDocumentRepository {
         &self,
         input: UpdateDocumentContentInput,
     ) -> AppResult<Document> {
+        let mut tx = self.pool.begin().await.map_err(map_sqlx_error)?;
+
+        let existing = sqlx::query(
+            "SELECT id, project_id, title, source_path, source_mime, content_markdown, created_at, updated_at, deleted_at
+             FROM documents WHERE id = ?1 AND deleted_at IS NULL",
+        )
+        .bind(&input.document_id)
+        .fetch_optional(&mut *tx)
+        .await
+        .map_err(map_sqlx_error)?
+        .map(row_to_document)
+        .ok_or_else(|| AppError::not_found("document not found"))?;
+
+        let next_version_no: i64 = sqlx::query_scalar(
+            "SELECT COALESCE(MAX(version_no), 0) + 1 FROM document_versions WHERE document_id = ?1",
+        )
+        .bind(&input.document_id)
+        .fetch_one(&mut *tx)
+        .await
+        .map_err(map_sqlx_error)?;
+
+        let version_id = format!("{}-v{}", input.document_id, next_version_no);
+        sqlx::query(
+            "INSERT INTO document_versions (id, document_id, version_no, title, content_markdown, created_at)
+             VALUES (?1, ?2, ?3, ?4, ?5, ?6)",
+        )
+        .bind(version_id)
+        .bind(&input.document_id)
+        .bind(next_version_no)
+        .bind(&existing.title)
+        .bind(&input.content_markdown)
+        .bind(&input.now_utc)
+        .execute(&mut *tx)
+        .await
+        .map_err(map_sqlx_error)?;
+
         let result = sqlx::query(
             "UPDATE documents
              SET content_markdown = ?1, updated_at = ?2
@@ -143,13 +179,15 @@ impl DocumentRepository for SqliteDocumentRepository {
         .bind(&input.content_markdown)
         .bind(&input.now_utc)
         .bind(&input.document_id)
-        .execute(&self.pool)
+        .execute(&mut *tx)
         .await
         .map_err(map_sqlx_error)?;
 
         if result.rows_affected() == 0 {
             return Err(AppError::not_found("document not found"));
         }
+
+        tx.commit().await.map_err(map_sqlx_error)?;
 
         self.get_document(&input.document_id)
             .await?
@@ -310,6 +348,26 @@ mod tests {
         .await
         .expect("rename document");
         assert_eq!(renamed.title, "Renamed Notes");
+
+        let updated = studio_application::update_document_content(
+            &document_repo,
+            studio_application::UpdateDocumentContentInput {
+                document_id: doc.id.clone(),
+                content_markdown: "# Updated".to_string(),
+                now_utc: "2026-03-11T00:02:00Z".to_string(),
+            },
+        )
+        .await
+        .expect("update content");
+        assert_eq!(updated.content_markdown, "# Updated");
+
+        let version_count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM document_versions WHERE document_id = ?1")
+                .bind(&doc.id)
+                .fetch_one(&pool)
+                .await
+                .expect("count versions");
+        assert_eq!(version_count, 1);
 
         let missing = get_document(&document_repo, "missing").await.expect("query missing");
         assert!(missing.is_none());

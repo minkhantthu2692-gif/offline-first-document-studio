@@ -16,3 +16,4 @@ Ordered, immutable SQL migrations live here.
 
 ## Current migrations
 - `0001_initial.sql` — baseline `projects` and `documents` tables.
+- `0002_document_versions.sql` — minimal `document_versions` snapshots (created on document content updates).
