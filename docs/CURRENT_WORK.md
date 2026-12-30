@@ -2,13 +2,13 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 markdown slice hardening (autosave + dirty state) (local verification complete).
-- Last completed: `269e238` markdown import/export commands pushed.
-- Next task: manual GUI QA of create/save/restart/import/export flow; then source metadata display / version history basics.
+- Current task: M2 slice hardening — restore last selected project/document (local UI state) (local verification complete; awaiting commit/push approval).
+- Last completed: `00e4f7a` soft-delete for workspace documents pushed (`main` synced with `origin/main`).
+- Next task: manual GUI QA checklist + source-retention/version-history basics (M2/M1 follow-up).
 - Tests run:
-  - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0).
-- Known risks: Autosave is debounce-based (1.2s) and client-side only; no conflict/version history. No GUI smoke test run in this environment.
-- Git state: local changes pending commit/push.
+  - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test` (1 passed), `npm run build`.
+- Known risks: Selection restore uses `localStorage` (UI convenience only, not authoritative). Autosave is debounce-based (1.2s) client-side only; no conflict/version history. No GUI smoke test run in this environment. Push commands may print schannel/NativeCommandError noise in this shell even when ref updates succeed; verify with `git status -sb`.
+- Git state: local uncommitted changes for this slice.
 
 ## M1-T1 scope (this task)
 

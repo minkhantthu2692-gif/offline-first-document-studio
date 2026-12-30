@@ -20,6 +20,7 @@ const MIN_PANEL = 180;
 const MAX_PANEL = 520;
 const DEFAULT_LEFT = 260;
 const DEFAULT_RIGHT = 320;
+const STORAGE_KEY = "studio.workspace.selection.v1";
 
 function clampWidth(value: number): number {
   return Math.min(MAX_PANEL, Math.max(MIN_PANEL, value));
@@ -47,10 +48,13 @@ export function WorkspaceShell() {
   const refreshProjects = useCallback(async (preferredProjectId?: string | null) => {
     const nextProjects = await listProjects();
     setProjects(nextProjects);
+    const storedProjectId = window.localStorage.getItem(STORAGE_KEY + ".projectId");
     const nextSelected =
       preferredProjectId && nextProjects.some((p) => p.id === preferredProjectId)
         ? preferredProjectId
-        : nextProjects[0]?.id ?? null;
+        : storedProjectId && nextProjects.some((p) => p.id === storedProjectId)
+          ? storedProjectId
+          : nextProjects[0]?.id ?? null;
     setSelectedProjectId(nextSelected);
     return nextSelected;
   }, []);
@@ -64,9 +68,11 @@ export function WorkspaceShell() {
     }
     const docs = await listDocuments(projectId);
     setDocuments(docs);
+    const storedDocId = window.localStorage.getItem(STORAGE_KEY + ".documentId");
     const next =
       (preferredDocId && docs.find((d) => d.id === preferredDocId)) ||
       (selectedDocument && docs.find((d) => d.id === selectedDocument.id)) ||
+      (storedDocId && docs.find((d) => d.id === storedDocId)) ||
       docs[0] ||
       null;
     setSelectedDocument(next);
@@ -97,6 +103,11 @@ export function WorkspaceShell() {
   }, []);
 
   useEffect(() => {
+    if (selectedProjectId) {
+      window.localStorage.setItem(STORAGE_KEY + ".projectId", selectedProjectId);
+    } else {
+      window.localStorage.removeItem(STORAGE_KEY + ".projectId");
+    }
     void (async () => {
       try {
         await refreshDocuments(selectedProjectId);
@@ -134,6 +145,14 @@ export function WorkspaceShell() {
     window.removeEventListener("pointermove", onPointerMove);
     window.removeEventListener("pointerup", stopDragging);
   }, [onPointerMove, stopDragging]);
+
+  useEffect(() => {
+    if (selectedDocument?.id) {
+      window.localStorage.setItem(STORAGE_KEY + ".documentId", selectedDocument.id);
+    } else {
+      window.localStorage.removeItem(STORAGE_KEY + ".documentId");
+    }
+  }, [selectedDocument?.id]);
 
   useEffect(() => {
     if (!selectedDocument || !isDirty || busy) return;
