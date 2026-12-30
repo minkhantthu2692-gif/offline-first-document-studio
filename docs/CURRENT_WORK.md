@@ -2,12 +2,12 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 hardening — infrastructure test for version snapshot/restore behavior (local verification complete; awaiting commit/push approval).
-- Last completed: `b2ef581` version restore UX pushed (`main` synced with `origin/main`).
+- Current task: M2 hardening — retention cap integration test (local verification complete; awaiting commit/push approval).
+- Last completed: `371775c` version snapshot/restore infra test pushed (`main` synced with `origin/main`).
 - Next task: manual GUI QA pass for markdown vertical slice (needs local GUI run); then M2 editor/import hardening (TipTap bridge) and retention policy config.
 - Tests run:
   - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` — **PASS** (exit 0). Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test` (1 passed), `npm run build`.
-  - New infra test covers: unchanged-save skips snapshot, version list ordering, restore-to-previous-version applies content and snapshots.
+  - Infra tests cover: unchanged-save skips snapshot, version list ordering, restore-to-previous-version, and 50-snapshot retention cap.
 - Known risks: Version snapshot stores saved content (checkpoint) not pre-change diff; restore uses normal update path (creates snapshot when content differs). No diff preview before restore. Retention limit hardcoded to 50. No GUI smoke test run in this environment.
 - Git state: local uncommitted changes for this slice.
 

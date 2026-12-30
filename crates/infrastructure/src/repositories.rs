@@ -515,4 +515,77 @@ mod tests {
 
         pool.close().await;
     }
+
+    #[tokio::test]
+    async fn version_snapshots_are_capped_per_document() {
+        let dir = tempdir().expect("tempdir");
+        let db_path = dir.path().join("studio.db");
+        let pool = initialize(&DatabaseConfig::new(db_path.to_string_lossy().to_string()))
+            .await
+            .expect("db init");
+
+        let project_repo = SqliteProjectRepository::new(pool.clone());
+        let document_repo = SqliteDocumentRepository::new(pool.clone());
+
+        let project = create_project(
+            &project_repo,
+            CreateProjectInput {
+                id: "01PRJRETENTION00000000000".to_string(),
+                name: "Retention".to_string(),
+                description: None,
+                now_utc: "2026-03-11T00:00:00Z".to_string(),
+            },
+        )
+        .await
+        .expect("create project");
+
+        create_document(
+            &document_repo,
+            CreateDocumentInput {
+                id: "01DOCRETENTION00000000000".to_string(),
+                project_id: project.id,
+                title: "Doc".to_string(),
+                source_path: None,
+                source_mime: Some("text/markdown".to_string()),
+                content_markdown: "v0".to_string(),
+                now_utc: "2026-03-11T00:00:00Z".to_string(),
+            },
+        )
+        .await
+        .expect("create doc");
+
+        for i in 1..=55 {
+            studio_application::update_document_content(
+                &document_repo,
+                studio_application::UpdateDocumentContentInput {
+                    document_id: "01DOCRETENTION00000000000".to_string(),
+                    content_markdown: format!("v{i}"),
+                    now_utc: format!("2026-03-11T00:{:02}:00Z", i.min(59)),
+                },
+            )
+            .await
+            .expect("update content");
+        }
+
+        let count: i64 =
+            sqlx::query_scalar("SELECT COUNT(*) FROM document_versions WHERE document_id = ?1")
+                .bind("01DOCRETENTION00000000000")
+                .fetch_one(&pool)
+                .await
+                .expect("count versions");
+        assert_eq!(count, 50);
+
+        let versions = studio_application::list_document_versions(
+            &document_repo,
+            "01DOCRETENTION00000000000",
+            100,
+        )
+        .await
+        .expect("list versions");
+        assert_eq!(versions.len(), 50);
+        assert_eq!(versions[0].version_no, 55);
+        assert_eq!(versions.last().expect("last").version_no, 6);
+
+        pool.close().await;
+    }
 }
