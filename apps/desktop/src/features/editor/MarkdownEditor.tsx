@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Markdown } from "@tiptap/markdown";
 
@@ -55,18 +55,58 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
     }
   }, [editor, value]);
 
+  useEditorState({
+    editor,
+    selector: ({ editor: e }) => ({
+      bold: e?.isActive("bold") ?? false,
+      italic: e?.isActive("italic") ?? false,
+      h2: e?.isActive("heading", { level: 2 }) ?? false,
+      bullet: e?.isActive("bulletList") ?? false,
+      ordered: e?.isActive("orderedList") ?? false,
+      quote: e?.isActive("blockquote") ?? false,
+      code: e?.isActive("codeBlock") ?? false,
+      link: e?.isActive("link") ?? false,
+    }),
+  });
+
   const can = (fn: () => boolean) => !!editor && !disabled && fn();
+  const is = (name: string, attrs?: Record<string, unknown>) => !!editor?.isActive(name, attrs);
+  const btn = (label: string, active: boolean, disabledBtn: boolean, onClick: () => void) => (
+    <button
+      type="button"
+      className={active ? "toolbar-btn toolbar-btn--active" : "toolbar-btn"}
+      disabled={disabledBtn}
+      aria-pressed={active}
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+
+  const setLink = () => {
+    if (!editor) return;
+    const previous = editor.getAttributes("link").href as string | undefined;
+    const url = window.prompt("Link URL (leave empty to remove)", previous ?? "https://");
+    if (url === null) return;
+    const trimmed = url.trim();
+    if (!trimmed) {
+      editor.chain().focus().extendMarkRange("link").unsetLink().run();
+      return;
+    }
+    editor.chain().focus().extendMarkRange("link").setLink({ href: trimmed }).run();
+  };
 
   return (
     <div className="markdown-editor" data-testid="markdown-editor">
       <div className="markdown-editor__toolbar" aria-label="Formatting toolbar">
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleBold().run())} onClick={() => editor?.chain().focus().toggleBold().run()}>Bold</button>
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleItalic().run())} onClick={() => editor?.chain().focus().toggleItalic().run()}>Italic</button>
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleHeading({ level: 2 }).run())} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}>H2</button>
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleBulletList().run())} onClick={() => editor?.chain().focus().toggleBulletList().run()}>List</button>
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleOrderedList().run())} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>1.</button>
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleBlockquote().run())} onClick={() => editor?.chain().focus().toggleBlockquote().run()}>Quote</button>
-        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleCodeBlock().run())} onClick={() => editor?.chain().focus().toggleCodeBlock().run()}>Code</button>
+        {btn("Bold", is("bold"), !can(() => editor!.can().chain().focus().toggleBold().run()), () => editor?.chain().focus().toggleBold().run())}
+        {btn("Italic", is("italic"), !can(() => editor!.can().chain().focus().toggleItalic().run()), () => editor?.chain().focus().toggleItalic().run())}
+        {btn("H2", is("heading", { level: 2 }), !can(() => editor!.can().chain().focus().toggleHeading({ level: 2 }).run()), () => editor?.chain().focus().toggleHeading({ level: 2 }).run())}
+        {btn("List", is("bulletList"), !can(() => editor!.can().chain().focus().toggleBulletList().run()), () => editor?.chain().focus().toggleBulletList().run())}
+        {btn("1.", is("orderedList"), !can(() => editor!.can().chain().focus().toggleOrderedList().run()), () => editor?.chain().focus().toggleOrderedList().run())}
+        {btn("Quote", is("blockquote"), !can(() => editor!.can().chain().focus().toggleBlockquote().run()), () => editor?.chain().focus().toggleBlockquote().run())}
+        {btn("Code", is("codeBlock"), !can(() => editor!.can().chain().focus().toggleCodeBlock().run()), () => editor?.chain().focus().toggleCodeBlock().run())}
+        {btn("Link", is("link"), !editor || !!disabled, setLink)}
       </div>
       <EditorContent editor={editor} />
     </div>
