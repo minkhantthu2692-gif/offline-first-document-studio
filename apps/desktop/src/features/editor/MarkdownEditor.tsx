@@ -107,6 +107,8 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
         {btn("Quote", is("blockquote"), !can(() => editor!.can().chain().focus().toggleBlockquote().run()), () => editor?.chain().focus().toggleBlockquote().run())}
         {btn("Code", is("codeBlock"), !can(() => editor!.can().chain().focus().toggleCodeBlock().run()), () => editor?.chain().focus().toggleCodeBlock().run())}
         {btn("Link", is("link"), !editor || !!disabled, setLink)}
+        {btn("Undo", false, !can(() => editor!.can().chain().focus().undo().run()), () => editor?.chain().focus().undo().run())}
+        {btn("Redo", false, !can(() => editor!.can().chain().focus().redo().run()), () => editor?.chain().focus().redo().run())}
       </div>
       <EditorContent editor={editor} />
     </div>
