@@ -12,6 +12,7 @@ type Props = {
 
 export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props) {
   const lastEmitted = useRef<string | null>(null);
+  const lastApplied = useRef<string>(value);
 
   const editor = useEditor({
     extensions: [StarterKit, Markdown],
@@ -27,6 +28,11 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
     },
     onUpdate: ({ editor: ed }) => {
       const md = ed.getMarkdown();
+      // Ignore mount/parse normalization echo when content is equivalent to applied value.
+      if (lastEmitted.current === null && md === lastApplied.current) {
+        lastEmitted.current = md;
+        return;
+      }
       lastEmitted.current = md;
       onChange(md);
     },
@@ -43,6 +49,7 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
     if (value === lastEmitted.current) return;
     const current = editor.getMarkdown();
     if (value !== current) {
+      lastApplied.current = value;
       editor.commands.setContent(value, { emitUpdate: false, contentType: "markdown" });
       lastEmitted.current = value;
     }
