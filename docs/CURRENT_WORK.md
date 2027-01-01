@@ -2,9 +2,9 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 workspace UX - reset document filter on project switch (local verification complete; awaiting commit/push approval).
-- Last completed: c995cfc document title filter pushed (main synced with origin/main).
-- Next task: manual GUI smoke for switch-with-unsaved-edits flow; then continue M2 hardening (fidelity/UX) based on real use.
+- Current task: M2 GUI smoke pass (user to run locally) + QA checklist updated for recent UX slices.
+- Last completed: 07fe4d7 reset document filter on project switch pushed (main synced with origin/main).
+- Next task: user runs GUI smoke per docs/development/MANUAL_QA.md; fix first confirmed issue.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
 pm run lint, 
