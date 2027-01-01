@@ -53,6 +53,7 @@ export function WorkspaceShell() {
   const [isDirty, setIsDirty] = useState(false);
   const [versionCount, setVersionCount] = useState<number | null>(null);
   const [versions, setVersions] = useState<DocumentVersion[]>([]);
+  const [docFilter, setDocFilter] = useState("");
   const dragRef = useRef<{ target: DragTarget; startX: number; startWidth: number } | null>(null);
   const saveTimerRef = useRef<number | null>(null);
 
@@ -444,15 +445,26 @@ export function WorkspaceShell() {
               ) : documents.length === 0 ? (
                 <p className="panel__placeholder">No documents in this project yet.</p>
               ) : (
-                <ul className="item-list" aria-label="Documents">
-                  {documents.map((doc) => (
-                    <li key={doc.id}>
-                      <button type="button" className={doc.id === selectedDocument?.id ? "list-item list-item--active" : "list-item"} onClick={() => void handleSelectDocument(doc)}>
-                        {doc.title}
-                      </button>
-                    </li>
-                  ))}
-                </ul>
+                <>
+                  <input
+                    className="text-input"
+                    value={docFilter}
+                    onChange={(e) => setDocFilter(e.target.value)}
+                    placeholder="Filter documents"
+                    aria-label="Filter documents"
+                  />
+                  <ul className="item-list" aria-label="Documents">
+                    {documents
+                      .filter((doc) => doc.title.toLowerCase().includes(docFilter.toLowerCase().trim()))
+                      .map((doc) => (
+                        <li key={doc.id}>
+                          <button type="button" className={doc.id === selectedDocument?.id ? "list-item list-item--active" : "list-item"} onClick={() => void handleSelectDocument(doc)}>
+                            {doc.title}
+                          </button>
+                        </li>
+                      ))}
+                  </ul>
+                </>
               )}
             </div>
             {error ? <p className="error-text" role="alert">{error}</p> : null}
