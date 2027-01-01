@@ -48,7 +48,7 @@ Most product features. Markdown vertical slice is functional at code/check level
 Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export. (Code path implemented; user-reported manual desktop QA pass.)
 
 ## Current blockers
-- TipTap markdown editor bridge GUI smoke was user-reported as passing, but no detailed per-step QA artifact was recorded in-repo.
+- TipTap markdown editor bridge GUI smoke was user-reported as passing (including recent toolbar/filter/count/switch fixes), but no detailed per-step QA artifact was recorded in-repo.
 - TipTap editor chunk is still heavy (~485 kB JS / ~155 kB gzip, lazy-loaded); further optimization/code-splitting may be needed.
 - CI has not been fully confirmed green on GitHub runners for latest slices.
 - Dependency/license review is recorded for initial TipTap set, but full transitive lockfile/license audit is still pending.

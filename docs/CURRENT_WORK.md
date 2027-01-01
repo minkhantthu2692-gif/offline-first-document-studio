@@ -2,9 +2,9 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 GUI smoke pass (user to run locally) + QA checklist updated for recent UX slices.
-- Last completed: 07fe4d7 reset document filter on project switch pushed (main synced with origin/main).
-- Next task: user runs GUI smoke per docs/development/MANUAL_QA.md; fix first confirmed issue.
+- Current task: Record GUI smoke pass for recent UX slices (user-reported; awaiting commit/push approval).
+- Last completed: e168ef7 manual QA checklist expanded (main synced with origin/main).
+- Next task: continue M2 hardening (pick next scoped feature/fidelity fix) or start next roadmap slice planning.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
 pm run lint, 
@@ -12,7 +12,7 @@ pm run test,
 pm run build.
   - Frontend tests cover workspace shell render, version list/restore controls, MarkdownEditor mount smoke/no-spurious-change, and TipTap markdown round-trip (headings/strike/hr/inline marks/lists/quote/code fence/link).
   - Infra tests cover: unchanged-save skips snapshot, version list ordering, restore-to-previous-version, and 50-snapshot retention cap.
-  - Manual GUI QA (TipTap bridge): **user reported "all passed"** (local desktop run; detailed per-step log not provided in chat).
+  - Manual GUI QA (TipTap bridge + recent toolbar/filter/count/switch fixes): **user reported "all fine"** (local desktop run; detailed per-step log not provided in chat).
 - Known risks: TipTap markdown extension is early-release (vendor docs); markdown round-trip normalization may change formatting/dirty state beyond tested constructs. Editor is lazy-loaded (main bundle ~158 kB / gzip ~50 kB; editor chunk ~485 kB / gzip ~155 kB). Version snapshot stores saved content (checkpoint) not pre-change diff; restore uses normal update path. No diff preview before restore. Retention limit hardcoded to 50.
 - Git state: local uncommitted docs update.
 
