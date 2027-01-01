@@ -269,10 +269,10 @@ button:focus-visible,
   gap: var(--space-2);
 }
 
-.editor-textarea {
+.editor-textarea,
+.markdown-editor__content {
   width: 100%;
   min-height: 360px;
-  resize: vertical;
   margin: 0 0 var(--space-3) 0;
   padding: var(--space-4);
   background: var(--color-surface-muted);
@@ -283,6 +283,29 @@ button:focus-visible,
   font-size: var(--font-size-2);
   line-height: 1.5;
 }
+
+.editor-textarea {
+  resize: vertical;
+}
+
+.markdown-editor__content {
+  overflow: auto;
+}
+
+.markdown-editor__content:focus {
+  outline: 2px solid var(--color-accent, #6ea8fe);
+  outline-offset: 1px;
+}
+
+.markdown-editor__content p { margin: 0 0 0.75em; }
+.markdown-editor__content h1,
+.markdown-editor__content h2,
+.markdown-editor__content h3 { margin: 0.8em 0 0.4em; line-height: 1.25; }
+.markdown-editor__content ul,
+.markdown-editor__content ol { padding-left: 1.4em; margin: 0 0 0.75em; }
+.markdown-editor__content pre { background: rgba(0,0,0,0.2); padding: 0.75em; border-radius: 4px; overflow: auto; }
+.markdown-editor__content code { font-family: inherit; }
+.markdown-editor__content blockquote { margin: 0 0 0.75em; padding-left: 0.8em; border-left: 3px solid var(--color-border); }
 
 @media (max-width: 1100px) {
   .app-shell {

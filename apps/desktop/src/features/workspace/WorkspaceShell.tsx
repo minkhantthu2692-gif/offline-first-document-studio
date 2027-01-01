@@ -1,5 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { Suspense, lazy, useCallback, useEffect, useRef, useState } from "react";
 import { open, save } from "@tauri-apps/plugin-dialog";
+
+const MarkdownEditor = lazy(() =>
+  import("../editor/MarkdownEditor").then((m) => ({ default: m.MarkdownEditor }))
+);
 import {
   countDocumentVersions,
   createDocument,
@@ -428,19 +432,20 @@ export function WorkspaceShell() {
                     <button type="button" onClick={() => void handleDelete()} disabled={busy || !selectedDocument}>Delete</button>
                   </div>
                 </div>
-                <textarea
-                  className="editor-textarea"
-                  aria-label="Markdown editor"
-                  value={editorContent}
-                  onChange={(e) => {
-                    setEditorContent(e.target.value);
-                    setIsDirty(true);
-                    setSaveMessage(null);
-                  }}
-                  spellCheck={false}
-                />
+                <Suspense fallback={<div className="panel__placeholder">Loading editor…</div>}>
+                  <MarkdownEditor
+                    value={editorContent}
+                    onChange={(next) => {
+                      setEditorContent(next);
+                      setIsDirty(true);
+                      setSaveMessage(null);
+                    }}
+                    placeholder="Write markdown here..."
+                    disabled={busy}
+                  />
+                </Suspense>
                 <p className="panel__placeholder">
-                  {saveMessage ?? "Manual save only in this slice. Content is stored locally in SQLite."}
+                  {saveMessage ?? "Edits autosave locally after a short pause. Content is stored in local SQLite."}
                 </p>
               </>
             ) : (

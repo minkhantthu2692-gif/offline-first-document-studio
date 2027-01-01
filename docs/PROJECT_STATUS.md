@@ -35,6 +35,7 @@ M1 local data/workspace foundation in progress (M1-T1 SQLite bootstrap landed lo
 
 ## Implemented (M1/M2 markdown vertical-slice foundation)
 - Markdown document content save/load (local SQLite) with autosave + dirty state.
+- TipTap/ProseMirror markdown editor bridge (`StarterKit` + `@tiptap/markdown`) replacing textarea (MVP; round-trip fidelity still needs manual/targeted tests).
 - Markdown import/export via Tauri dialog/file adapters (export defaults to new file; no overwrite by default).
 - Document rename/delete, source metadata display, last-workspace selection restore (local UI state).
 - Document version snapshots on content change (`0002_document_versions.sql`), unchanged-save skip, version list/count, restore (non-destructive), and basic retention cap (latest 50 per document).
@@ -47,7 +48,8 @@ Most product features. Markdown vertical slice is functional at code/check level
 Markdown import -> edit -> SQLite save -> app restart/reopen -> Markdown export. (Code path implemented; user-reported manual desktop QA pass.)
 
 ## Current blockers
-- Manual GUI QA was user-reported as passing on a local desktop run, but no detailed per-step QA artifact was recorded in-repo.
+- New TipTap markdown editor bridge has not been manually GUI-smoke-tested yet (previous textarea build was user-reported as passing).
+- TipTap editor chunk is still heavy (~485 kB JS / ~155 kB gzip, lazy-loaded); further optimization/code-splitting may be needed.
 - CI has not been fully confirmed green on GitHub runners for latest slices.
-- Dependency selection and license audit required before committing third-party document/PDF/OCR engines.
+- Dependency/license review is recorded for initial TipTap set, but full transitive lockfile/license audit is still pending.
 - Platform-specific packaging and signing credentials are not configured.
