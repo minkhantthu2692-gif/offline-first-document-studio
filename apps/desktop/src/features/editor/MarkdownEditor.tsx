@@ -60,7 +60,9 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
     selector: ({ editor: e }) => ({
       bold: e?.isActive("bold") ?? false,
       italic: e?.isActive("italic") ?? false,
+      h1: e?.isActive("heading", { level: 1 }) ?? false,
       h2: e?.isActive("heading", { level: 2 }) ?? false,
+      paragraph: e?.isActive("paragraph") ?? false,
       bullet: e?.isActive("bulletList") ?? false,
       ordered: e?.isActive("orderedList") ?? false,
       quote: e?.isActive("blockquote") ?? false,
@@ -101,7 +103,9 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
       <div className="markdown-editor__toolbar" aria-label="Formatting toolbar">
         {btn("Bold", is("bold"), !can(() => editor!.can().chain().focus().toggleBold().run()), () => editor?.chain().focus().toggleBold().run())}
         {btn("Italic", is("italic"), !can(() => editor!.can().chain().focus().toggleItalic().run()), () => editor?.chain().focus().toggleItalic().run())}
+        {btn("H1", is("heading", { level: 1 }), !can(() => editor!.can().chain().focus().toggleHeading({ level: 1 }).run()), () => editor?.chain().focus().toggleHeading({ level: 1 }).run())}
         {btn("H2", is("heading", { level: 2 }), !can(() => editor!.can().chain().focus().toggleHeading({ level: 2 }).run()), () => editor?.chain().focus().toggleHeading({ level: 2 }).run())}
+        {btn("P", is("paragraph"), !can(() => editor!.can().chain().focus().setParagraph().run()), () => editor?.chain().focus().setParagraph().run())}
         {btn("List", is("bulletList"), !can(() => editor!.can().chain().focus().toggleBulletList().run()), () => editor?.chain().focus().toggleBulletList().run())}
         {btn("1.", is("orderedList"), !can(() => editor!.can().chain().focus().toggleOrderedList().run()), () => editor?.chain().focus().toggleOrderedList().run())}
         {btn("Quote", is("blockquote"), !can(() => editor!.can().chain().focus().toggleBlockquote().run()), () => editor?.chain().focus().toggleBlockquote().run())}
