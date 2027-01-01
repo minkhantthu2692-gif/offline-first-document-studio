@@ -268,12 +268,17 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
+  function sanitizeFilename(name: string): string {
+    const cleaned = name.replace(/[<>:"/\\|?*\x00-\x1f]/g, "_").trim();
+    return cleaned || "document";
+  }
+
   async function handleExport() {
     if (!selectedDocument || busy) return;
     setError(null); setSaveMessage(null);
     try {
       const target = await save({
-        defaultPath: `${selectedDocument.title || "document"}.md`,
+        defaultPath: `${sanitizeFilename(selectedDocument.title)}.md`,
         filters: [{ name: "Markdown", extensions: ["md"] }],
       });
       if (!target) return;

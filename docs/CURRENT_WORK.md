@@ -2,8 +2,8 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 editor UX - character/word count status (local verification complete; awaiting commit/push approval).
-- Last completed: abe3dbe heading/paragraph toolbar controls pushed (main synced with origin/main).
+- Current task: M2 export hardening - sanitize default markdown filename (local verification complete; awaiting commit/push approval).
+- Last completed: 33a2398 editor character/word count pushed (main synced with origin/main).
 - Next task: manual GUI smoke for switch-with-unsaved-edits flow; then continue M2 hardening (fidelity/UX) based on real use.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
