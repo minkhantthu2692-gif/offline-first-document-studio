@@ -2,14 +2,12 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: Step 2 (format adapter planning) - ADR 0002 + dependency review placeholders (local verification complete; awaiting commit/push approval).
-- Last completed: 4145e1b GUI smoke pass for recent UX slices recorded (main synced with origin/main).
-- Next task: Step 3 packaging smoke (Tauri build/check) on Windows; then Step 1 fidelity hardening based on concrete cases.
+- Current task: Step 3 (packaging smoke) - Windows release compile smoke (local verification complete; awaiting commit/push approval).
+- Last completed: a6f1f84 format adapter ADR/review placeholders pushed (main synced with origin/main).
+- Next task: Step 1 fidelity hardening based on concrete cases / GUI-reported markdown issues; optional full Tauri bundle build when signing/bundler prerequisites confirmed.
 - Tests run:
-  - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
-pm run lint, 
-pm run test, 
-pm run build.
+  - `powershell -ExecutionPolicy Bypass -File scripts/check.ps1` - **PASS** (exit 0) on latest code slices. Includes `cargo fmt --check`, `cargo clippy --workspace --all-targets -D warnings`, `cargo test --workspace`, `npm run lint`, `npm run test`, `npm run build`.
+  - `cargo build -p studio-desktop --release` - **PASS** (exit 0). Windows release compile smoke for Tauri desktop backend (no installer bundle produced).
   - Frontend tests cover workspace shell render, version list/restore controls, MarkdownEditor mount smoke/no-spurious-change, and TipTap markdown round-trip (headings/strike/hr/inline marks/lists/quote/code fence/link).
   - Infra tests cover: unchanged-save skips snapshot, version list ordering, restore-to-previous-version, and 50-snapshot retention cap.
   - Manual GUI QA (TipTap bridge + recent toolbar/filter/count/switch fixes): **user reported "all fine"** (local desktop run; detailed per-step log not provided in chat).
