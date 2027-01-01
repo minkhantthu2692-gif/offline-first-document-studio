@@ -490,6 +490,7 @@ export function WorkspaceShell() {
                 </Suspense>
                 <p className="panel__placeholder">
                   {saveMessage ?? "Edits autosave locally after a short pause. Content is stored in local SQLite."}
+                  {` | ${editorContent.length} chars | ${(editorContent.trim() ? editorContent.trim().split(/\s+/).length : 0)} words`}
                 </p>
               </>
             ) : (
