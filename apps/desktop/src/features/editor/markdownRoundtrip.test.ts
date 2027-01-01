@@ -1,0 +1,52 @@
+import { describe, expect, it } from "vitest";
+import { Editor } from "@tiptap/core";
+import StarterKit from "@tiptap/starter-kit";
+import { Markdown } from "@tiptap/markdown";
+
+function roundTrip(markdown: string): string {
+  const editor = new Editor({
+    extensions: [StarterKit, Markdown],
+    content: markdown,
+    contentType: "markdown",
+  });
+  const out = editor.getMarkdown();
+  editor.destroy();
+  return out;
+}
+
+describe("markdown round-trip (TipTap)", () => {
+  it("preserves basic markdown constructs", () => {
+    const input = [
+      "# Title",
+      "",
+      "Paragraph with **bold**, *italic*, and code.",
+      "",
+      "- Item one",
+      "- Item two",
+      "",
+      "1. First",
+      "2. Second",
+      "",
+      "> Quote",
+      "",
+      "`js",
+      "const x = 1;",
+      "`",
+      "",
+      "[Link](https://example.com)",
+    ].join("\n");
+
+    const out = roundTrip(input);
+
+    expect(out).toContain("# Title");
+    expect(out).toContain("**bold**");
+    expect(out).toContain("*italic*");
+    expect(out).toContain("code");
+    expect(out).toContain("- Item one");
+    expect(out).toContain("1. First");
+    expect(out).toContain("> Quote");
+    expect(out).toContain("`js");
+    expect(out).toContain("const x = 1;");
+    expect(out).toContain("[Link](https://example.com)");
+  });
+});
