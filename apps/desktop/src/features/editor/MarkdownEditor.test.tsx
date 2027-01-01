@@ -7,6 +7,7 @@ describe("MarkdownEditor", () => {
     const onChange = vi.fn();
     render(<MarkdownEditor value={"# Hello"} onChange={onChange} />);
     expect(await screen.findByText("Hello")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Bold" })).toBeInTheDocument();
   });
 
   it("does not emit spurious onChange on mount for simple markdown", async () => {

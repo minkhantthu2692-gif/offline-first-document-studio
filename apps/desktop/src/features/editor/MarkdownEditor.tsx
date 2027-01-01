@@ -55,8 +55,19 @@ export function MarkdownEditor({ value, onChange, placeholder, disabled }: Props
     }
   }, [editor, value]);
 
+  const can = (fn: () => boolean) => !!editor && !disabled && fn();
+
   return (
     <div className="markdown-editor" data-testid="markdown-editor">
+      <div className="markdown-editor__toolbar" aria-label="Formatting toolbar">
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleBold().run())} onClick={() => editor?.chain().focus().toggleBold().run()}>Bold</button>
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleItalic().run())} onClick={() => editor?.chain().focus().toggleItalic().run()}>Italic</button>
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleHeading({ level: 2 }).run())} onClick={() => editor?.chain().focus().toggleHeading({ level: 2 }).run()}>H2</button>
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleBulletList().run())} onClick={() => editor?.chain().focus().toggleBulletList().run()}>List</button>
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleOrderedList().run())} onClick={() => editor?.chain().focus().toggleOrderedList().run()}>1.</button>
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleBlockquote().run())} onClick={() => editor?.chain().focus().toggleBlockquote().run()}>Quote</button>
+        <button type="button" className="toolbar-btn" disabled={!can(() => editor!.can().chain().focus().toggleCodeBlock().run())} onClick={() => editor?.chain().focus().toggleCodeBlock().run()}>Code</button>
+      </div>
       <EditorContent editor={editor} />
     </div>
   );
