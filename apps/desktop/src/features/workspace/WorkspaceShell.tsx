@@ -317,7 +317,11 @@ export function WorkspaceShell() {
   }
 
   async function flushPendingSave(): Promise<boolean> {
-    if (!selectedDocument || !isDirty || busy) return true;
+    if (!selectedDocument || !isDirty) return true;
+    if (busy) {
+      setError("Please wait for the current action to finish before switching.");
+      return false;
+    }
     try {
       const updated = await updateDocumentContent(selectedDocument.id, editorContent);
       setSelectedDocument(updated);
