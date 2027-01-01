@@ -2,15 +2,15 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: Record GUI smoke result for TipTap editor bridge (docs update; awaiting commit/push approval).
-- Last completed: 6333322 markdown round-trip smoke test pushed (main synced with origin/main).
+- Current task: M2 editor bridge hardening - expand markdown round-trip smoke coverage (local verification complete; awaiting commit/push approval).
+- Last completed: 84334ed TipTap editor GUI smoke pass recorded (main synced with origin/main).
 - Next task: address any editor fidelity issues reported by real use; then continue M2 hardening (format adapters / richer markdown support) with ADR+dependency review as needed.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
 pm run lint, 
 pm run test, 
 pm run build.
-  - Frontend tests cover workspace shell render, version list/restore controls, MarkdownEditor mount smoke/no-spurious-change, and a basic TipTap markdown round-trip (headings/inline marks/lists/quote/code fence/link).
+  - Frontend tests cover workspace shell render, version list/restore controls, MarkdownEditor mount smoke/no-spurious-change, and TipTap markdown round-trip (headings/strike/hr/inline marks/lists/quote/code fence/link).
   - Infra tests cover: unchanged-save skips snapshot, version list ordering, restore-to-previous-version, and 50-snapshot retention cap.
   - Manual GUI QA (TipTap bridge): **user reported "all passed"** (local desktop run; detailed per-step log not provided in chat).
 - Known risks: TipTap markdown extension is early-release (vendor docs); markdown round-trip normalization may change formatting/dirty state beyond tested constructs. Editor is lazy-loaded (main bundle ~158 kB / gzip ~50 kB; editor chunk ~485 kB / gzip ~155 kB). Version snapshot stores saved content (checkpoint) not pre-change diff; restore uses normal update path. No diff preview before restore. Retention limit hardcoded to 50.

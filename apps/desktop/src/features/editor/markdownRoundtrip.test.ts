@@ -49,4 +49,13 @@ describe("markdown round-trip (TipTap)", () => {
     expect(out).toContain("const x = 1;");
     expect(out).toContain("[Link](https://example.com)");
   });
+
+  it("preserves headings, strike, and horizontal rule", () => {
+    const input = ["## Heading 2", "", "### Heading 3", "", "~~deleted~~", "", "---"].join("\n");
+    const out = roundTrip(input);
+    expect(out).toContain("## Heading 2");
+    expect(out).toContain("### Heading 3");
+    expect(out).toContain("~~deleted~~");
+    expect(out).toMatch(/---|\*\*\*/);
+  });
 });
