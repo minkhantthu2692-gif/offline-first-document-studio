@@ -35,3 +35,13 @@ Before adding any third-party dependency, record a short review. Do not add depe
   - Markdown round-trip support for MVP constructs.
   - Bundle size/peer dependency impact.
   - Maintenance/activity and markdown extension limitations.
+
+### Format adapters (M2/M3, ADR 0002)
+- Candidate packages (to evaluate, no install yet): HTML/DOM sanitization+parsing, DOCX parse/write, PDF text extraction/rendering, PPTX parsing.
+- Status: **pending** (do not add until reviewed).
+- Notes to verify:
+  - Offline-only operation (no network/service dependency).
+  - License compatibility (MIT project).
+  - Fidelity/limitations for supported constructs.
+  - Security (malformed file handling, zip/xml bombs, script sanitization for HTML).
+  - Bundle/binary impact and maintenance.

@@ -2,9 +2,9 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: Record GUI smoke pass for recent UX slices (user-reported; awaiting commit/push approval).
-- Last completed: e168ef7 manual QA checklist expanded (main synced with origin/main).
-- Next task: continue M2 hardening (pick next scoped feature/fidelity fix) or start next roadmap slice planning.
+- Current task: Step 2 (format adapter planning) - ADR 0002 + dependency review placeholders (local verification complete; awaiting commit/push approval).
+- Last completed: 4145e1b GUI smoke pass for recent UX slices recorded (main synced with origin/main).
+- Next task: Step 3 packaging smoke (Tauri build/check) on Windows; then Step 1 fidelity hardening based on concrete cases.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
 pm run lint, 
