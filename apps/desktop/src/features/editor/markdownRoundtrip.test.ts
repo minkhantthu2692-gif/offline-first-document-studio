@@ -58,4 +58,17 @@ describe("markdown round-trip (TipTap)", () => {
     expect(out).toContain("~~deleted~~");
     expect(out).toMatch(/---|\*\*\*/);
   });
+
+  it("preserves a simple markdown table (basic GFM)", () => {
+    const input = [
+      "| Name | Value |",
+      "| --- | --- |",
+      "| A | 1 |",
+      "| B | 2 |",
+    ].join("\n");
+    const out = roundTrip(input);
+    expect(out).toContain("| Name | Value |");
+    expect(out).toContain("| A | 1 |");
+    expect(out).toContain("| B | 2 |");
+  });
 });
