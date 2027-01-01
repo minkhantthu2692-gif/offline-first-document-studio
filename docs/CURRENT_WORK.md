@@ -2,9 +2,9 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 editor bridge hardening - expand markdown round-trip smoke coverage (local verification complete; awaiting commit/push approval).
-- Last completed: 84334ed TipTap editor GUI smoke pass recorded (main synced with origin/main).
-- Next task: address any editor fidelity issues reported by real use; then continue M2 hardening (format adapters / richer markdown support) with ADR+dependency review as needed.
+- Current task: M2 workspace hardening - save pending edits before switching project/document (local verification complete; awaiting commit/push approval).
+- Last completed: 0c704b6 markdown round-trip coverage expanded (main synced with origin/main).
+- Next task: manual GUI smoke for switch-with-unsaved-edits flow; then continue M2 hardening (fidelity/UX) based on real use.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 
 pm run lint, 

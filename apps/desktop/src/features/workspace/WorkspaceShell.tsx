@@ -316,6 +316,46 @@ export function WorkspaceShell() {
     } finally { setBusy(false); }
   }
 
+  async function flushPendingSave(): Promise<boolean> {
+    if (!selectedDocument || !isDirty || busy) return true;
+    try {
+      const updated = await updateDocumentContent(selectedDocument.id, editorContent);
+      setSelectedDocument(updated);
+      setEditorContent(updated.content_markdown);
+      setIsDirty(false);
+      setDocuments((prev) => prev.map((d) => (d.id === updated.id ? updated : d)));
+      setSaveMessage("Saved locally before switching.");
+      void refreshVersions(updated.id);
+      return true;
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Failed to save before switching");
+      return false;
+    }
+  }
+
+  async function handleSelectDocument(doc: Document) {
+    if (doc.id === selectedDocument?.id) return;
+    if (isDirty) {
+      const ok = await flushPendingSave();
+      if (!ok) return;
+    }
+    setSelectedDocument(doc);
+    setEditorContent(doc.content_markdown);
+    setIsDirty(false);
+    setSaveMessage(null);
+    window.localStorage.setItem(STORAGE_KEY + ".documentId", doc.id);
+    await refreshVersions(doc.id);
+  }
+
+  async function handleSelectProject(projectId: string) {
+    if (projectId === selectedProjectId) return;
+    if (isDirty) {
+      const ok = await flushPendingSave();
+      if (!ok) return;
+    }
+    setSelectedProjectId(projectId);
+  }
+
   async function handleRestoreVersion(versionId: string) {
     if (!selectedDocument || busy) return;
     const ok = window.confirm("Restore this version as the current document content? A new snapshot will be saved if content changes.");
@@ -370,7 +410,7 @@ export function WorkspaceShell() {
                 <ul className="item-list" aria-label="Projects">
                   {projects.map((project) => (
                     <li key={project.id}>
-                      <button type="button" className={project.id === selectedProjectId ? "list-item list-item--active" : "list-item"} onClick={() => setSelectedProjectId(project.id)}>
+                      <button type="button" className={project.id === selectedProjectId ? "list-item list-item--active" : "list-item"} onClick={() => void handleSelectProject(project.id)}>
                         {project.name}
                       </button>
                     </li>
@@ -398,7 +438,7 @@ export function WorkspaceShell() {
                 <ul className="item-list" aria-label="Documents">
                   {documents.map((doc) => (
                     <li key={doc.id}>
-                      <button type="button" className={doc.id === selectedDocument?.id ? "list-item list-item--active" : "list-item"} onClick={() => { setSelectedDocument(doc); setEditorContent(doc.content_markdown); setSaveMessage(null); }}>
+                      <button type="button" className={doc.id === selectedDocument?.id ? "list-item list-item--active" : "list-item"} onClick={() => void handleSelectDocument(doc)}>
                         {doc.title}
                       </button>
                     </li>
