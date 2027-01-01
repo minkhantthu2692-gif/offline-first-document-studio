@@ -2,8 +2,8 @@
 
 - Date: 2026-03-11
 - Current milestone: M1/M2 bridge — local markdown editing persistence.
-- Current task: M2 workspace UX - document title filter (local verification complete; awaiting commit/push approval).
-- Last completed: bb45a21 sanitize default markdown export filename pushed (main synced with origin/main).
+- Current task: M2 workspace UX - reset document filter on project switch (local verification complete; awaiting commit/push approval).
+- Last completed: c995cfc document title filter pushed (main synced with origin/main).
 - Next task: manual GUI smoke for switch-with-unsaved-edits flow; then continue M2 hardening (fidelity/UX) based on real use.
 - Tests run:
   - powershell -ExecutionPolicy Bypass -File scripts/check.ps1 - **PASS** (exit 0) on latest code slices. Includes cargo fmt --check, cargo clippy --workspace --all-targets -D warnings, cargo test --workspace, 

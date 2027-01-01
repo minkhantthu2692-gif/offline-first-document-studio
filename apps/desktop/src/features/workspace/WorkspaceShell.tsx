@@ -363,6 +363,7 @@ export function WorkspaceShell() {
       const ok = await flushPendingSave();
       if (!ok) return;
     }
+    setDocFilter("");
     setSelectedProjectId(projectId);
   }
 
